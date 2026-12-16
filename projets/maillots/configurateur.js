@@ -94,11 +94,15 @@ export async function demarrer(api) {
   // ------------------------------------------------------------------ designs
   const designs = new Map();
   for (const id of T.designs) { const d = DESIGNS.find((x) => x.id === id); if (d) designs.set(id, d); else console.warn('[textile] design inconnu', id); }
-  for (const d of T.designsImages ?? []) {
-    try { designs.set(d.id, { ...d, couleurs: d.couleurs ?? ['#ffffff', '#111111', '#c8102e'], img: await image(avecVersion(d.image)) }); }
-    catch { console.warn('[textile] image de design absente', d.image); }
-  }
+  // designs en image : seule la vignette est chargée au départ, le visuel complet l'est au premier choix
+  await Promise.all((T.designsImages ?? []).map(async (d) => {
+    const e = { ...d, enImage: true, couleurs: d.couleurs ?? ['#ffffff', '#111111', '#c8102e'], img: null };
+    designs.set(d.id, e);
+    try { if (d.vignette) e.mini = await image(avecVersion(d.vignette)); } catch { console.warn('[textile] vignette absente', d.vignette); }
+  }));
+  const chargerImage = async (d) => { if (d.enImage && !d.img) d.img = await (d.attente ??= image(avecVersion(d.image))); return d; };
   const premier = designs.get(T.designOuverture) ?? [...designs.values()][0];
+  await chargerImage(premier).catch(() => { console.warn('[textile] design d’ouverture absent'); });
 
   // ------------------------------------------------------------------ état
   const etat = {
@@ -114,6 +118,7 @@ export async function demarrer(api) {
     { id: 'numDos', cle: 'numero', nom: 'Numéro au dos', piece: 'dos', x: 0, y: 37, h: 22, rot: 0, max: 36 },
     { id: 'numDevant', cle: 'numero', nom: 'Numéro devant', piece: 'devant', x: 0, y: 27, h: 5, rot: 0, max: 12 },
   ];
+  const placesTextes = structuredClone(textes);   // positions d'origine, reprises à chaque changement de design
   const logos = [];
   const elements = () => [...textes.filter((t) => !t.masque && String(etat.textes[t.cle]).trim()), ...logos];
 
@@ -129,6 +134,7 @@ export async function demarrer(api) {
     }
     traces[nom] = { ...t, o: p.origine };
   }
+  const POLICE_TITRE = `"Maillot ${T.polices[0].nom}"`;
   const mesureur = canevas(8, 8).getContext('2d');
   const pieceA = (X, Y) => Object.keys(traces).find((n) => mesureur.isPointInPath(traces[n].contour, X, Y));
 
@@ -144,10 +150,10 @@ export async function demarrer(api) {
   function dessinerFond(g, d, c, imp) {
     g.fillStyle = c[0]; g.fillRect(0, 0, LP, HP);
     if (imp?.type === 'gabarit') { g.drawImage(imp.img, 0, 0, LP, HP); return; }
-    if (!imp && d.img) { g.drawImage(d.img, 0, 0, LP, HP); return; }
+    if (!imp && d.enImage) { if (d.img) g.drawImage(d.img, 0, 0, LP, HP); return; }
     for (const nom of Object.keys(traces)) {
       dansPiece(g, nom, () => {
-        if (!imp) { d.dessiner(g, nom, c); return; }
+        if (!imp) { d.dessiner(g, nom, c, POLICE_TITRE); return; }
         const bord = !IMPRIMABLES.includes(nom), manche = nom.startsWith('manche');
         g.fillStyle = bord ? c[1] : c[0]; g.fillRect(-60, -20, 120, 120);
         const oui = { devant: ['devant', 'deux', 'tout'], dos: ['dos', 'deux', 'tout'] }[nom] ?? (manche ? ['tout'] : []);
@@ -258,7 +264,8 @@ export async function demarrer(api) {
     </div>
     <div class="tx-corps">
       <div id="tx-p-liste" role="tabpanel" aria-labelledby="tx-o-liste">
-        <div class="tx-grille" id="tx-grille" role="radiogroup" aria-label="Designs"></div>
+        <div id="tx-grille" role="radiogroup" aria-label="Designs"></div>
+        <p class="tx-message erreur" id="tx-message0" role="status" hidden></p>
       </div>
       <div id="tx-p-import" role="tabpanel" aria-labelledby="tx-o-import" hidden>
         <label class="tx-depot" id="tx-depot"><input type="file" id="tx-fichier" accept=".png,.jpg,.jpeg,.webp,.svg">
@@ -354,7 +361,8 @@ export async function demarrer(api) {
     const g = c.getContext('2d'), k = c.height / 80, t = traces.devant;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
     g.setTransform(k, 0, 0, k, c.width / 2, 3 * k);
-    const piece = (nom) => { if (d.img) { g.drawImage(d.img, -traces[nom].o[0], -traces[nom].o[1], LP, HP); } else d.dessiner(g, nom, col); };
+    if (d.enImage) { if (d.mini) { const e = 79 / d.mini.height; g.drawImage(d.mini, (-d.mini.width * e) / 2, -2, d.mini.width * e, 79); } return; }
+    const piece = (nom) => d.dessiner(g, nom, col, POLICE_TITRE);
     g.save(); g.clip(silhouette);
     for (const s of [-1, 1]) {   // manches puis bords de manche
       g.save(); g.beginPath(); g.rect(s < 0 ? -40 : 0, 0, 40, 40); g.clip(); g.translate(s * 22, 8); piece(s < 0 ? 'mancheD' : 'mancheG');
@@ -366,34 +374,52 @@ export async function demarrer(api) {
     // encolure et col
     g.save(); g.clip(silhouette); g.beginPath(); g.ellipse(0, -0.5, 8.6, 9.6, 0, 0, 7); g.fillStyle = '#d5d8de'; g.fill(); g.restore();
     g.save(); g.beginPath(); g.ellipse(0, -0.5, 9.8, 11, 0, 0.1, Math.PI - 0.1); g.lineWidth = 2.4;
-    g.strokeStyle = d.img ? '#8a8f9a' : couleurDe(d, 'col', col); g.stroke(); g.restore();
+    g.strokeStyle = couleurDe(d, 'col', col); g.stroke(); g.restore();
     g.strokeStyle = 'rgba(16,22,63,.28)'; g.lineWidth = 0.45; g.stroke(silhouette);
   }
   function couleurDe(d, nom, col) { const g = pipette; g.save(); g.setTransform(1, 0, 0, 1, 4, 4); d.dessiner(g, nom, col); g.restore(); const p = g.getImageData(4, 4, 1, 1).data; return `rgb(${p[0]},${p[1]},${p[2]})`; }
 
-  for (const d of designs.values()) {
+  // deux groupes : visuels du catalogue, puis designs recolorables
+  const groupe = (titre, cle) => {
+    const t = document.createElement('p'), g = document.createElement('div');
+    t.className = 'tx-titre-groupe'; t.textContent = titre; g.className = 'tx-grille'; $(cle).append(t, g); return g;
+  };
+  const enImages = [...designs.values()].some((d) => d.enImage);
+  const grilleImages = enImages ? groupe(T.titreImages ?? 'Catalogue', 'grille') : null, grilleListe = groupe(T.titreListe ?? 'Designs', 'grille');
+  for (const d of [...designs.values()].sort((a, b) => !!b.enImage - !!a.enImage)) {
     const b = document.createElement('button');
     b.className = 'tx-design'; b.dataset.d = d.id; b.setAttribute('role', 'radio');
     const c = canevas(190, 200), s = document.createElement('span');
     s.textContent = d.nom; b.append(c, s);
     b.addEventListener('click', () => choisirDesign(d.id));
-    $('grille').append(b);
+    (d.enImage ? grilleImages : grilleListe).append(b);
   }
   function majVignettes() {
-    for (const b of $('grille').children) {
+    for (const b of $('grille').querySelectorAll('.tx-design')) {
       const d = designs.get(b.dataset.d), actif = d.id === etat.design;
       b.setAttribute('aria-checked', String(actif)); b.tabIndex = actif ? 0 : -1;
       vignette(b.firstChild, d, actif ? etat.couleurs : d.couleurs);
     }
   }
-  function choisirDesign(id) {
+  let demandeDesign = 0;
+  async function choisirDesign(id) {
     const d = designs.get(id);
     if (!d) return;
+    const n = ++demandeDesign;
+    if (d.enImage && !d.img) {
+      const b = $('grille').querySelector(`[data-d="${CSS.escape(id)}"]`); b.classList.add('charge');
+      try { await chargerImage(d); message('message0', ''); }
+      catch { d.attente = null; message('message0', 'Ce design n’a pas pu être chargé. Vérifiez votre connexion, puis réessayez.', true); return; }
+      finally { b.classList.remove('charge'); }
+      if (n !== demandeDesign) return;   // un autre design a été choisi entre-temps
+    }
     etat.design = id;
+    // place des textes propre au design, sauf pour ceux que le client a déplacés
+    textes.forEach((t, i) => { if (!t.touche) Object.assign(t, placesTextes[i], { masque: false }, d.mise?.[t.id]); });
     const [a, b, c] = d.couleurs;
     const texte = contraste(a, ['#ffffff', '#111111']);
-    etat.couleurs = [a, b, c, texte, contraste(texte, [a, b, c])];   // contour : la couleur du maillot qui tranche le plus avec le texte
-    majCouleurs(); majVignettes(); changer(true);
+    etat.couleurs = [a, b, c, d.texte ?? texte, d.contour ?? contraste(texte, [a, b, c])];   // contour : la couleur du maillot qui tranche le plus avec le texte
+    majCouleurs(); majVignettes(); majElements(); changer(true);
   }
   const lum = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255].map((v) => ((v / 255) ** 2.2)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0); };
   const rapport = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
@@ -434,7 +460,7 @@ export async function demarrer(api) {
   function rolesUtiles() {
     if (etat.parcours === 'perso') return [0, 1, 2];
     if (etat.parcours === 'import') return etat.importe?.type === 'gabarit' ? [3, 4] : [0, 1, 3, 4];
-    return designs.get(etat.design).img ? [3, 4] : [0, 1, 2, 3, 4];
+    return designs.get(etat.design).enImage ? [3, 4] : [0, 1, 2, 3, 4];
   }
   function majCouleurs() {
     const u = rolesUtiles();
@@ -521,7 +547,7 @@ export async function demarrer(api) {
   for (const cle of ['club', 'nom', 'numero']) {
     const i = $(`t-${cle}`);
     i.value = etat.textes[cle];
-    i.addEventListener('input', () => { if (cle === 'numero') i.value = i.value.replace(/\D/g, ''); etat.textes[cle] = i.value; for (const t of textes) if (t.cle === cle) t.masque = false; majElements(); changer(); });
+    i.addEventListener('input', () => { if (cle === 'numero') i.value = i.value.replace(/\D/g, ''); etat.textes[cle] = i.value; for (const t of textes) if (t.cle === cle && !(designCourant().mise?.[t.id]?.masque)) t.masque = false; majElements(); changer(); });
     i.addEventListener('focus', () => allerVue('dos'));
   }
   $('police').append(...T.polices.map((p) => option(p.nom)));
@@ -566,14 +592,14 @@ export async function demarrer(api) {
     p.hidden = dpi >= 150;
     if (dpi < 150) p.textContent = `Logo peu défini à cette taille (${Math.round(dpi)} dpi). Réduisez-le ou fournissez un fichier plus grand.`;
   }
-  $('e-taille').addEventListener('input', (e) => { const s = selection(); if (!s) return; if (s.img) s.l = +e.target.value; else s.h = +e.target.value; majDpi(s); changer(); });
-  $('e-rot').addEventListener('input', (e) => { const s = selection(); if (s) { s.rot = +e.target.value; changer(); } });
+  $('e-taille').addEventListener('input', (e) => { const s = selection(); if (!s) return; if (s.img) s.l = +e.target.value; else s.h = +e.target.value; s.touche = true; majDpi(s); changer(); });
+  $('e-rot').addEventListener('input', (e) => { const s = selection(); if (s) { s.rot = +e.target.value; s.touche = true; changer(); } });
   $('e-blanc').addEventListener('change', (e) => { const s = selection(); if (!s?.img) return; s.blanc = e.target.checked; s.img = s.blanc ? sansFondBlanc(s.origine) : s.origine; changer(); });
-  $('e-centrer').addEventListener('click', () => { const s = selection(); if (s) { s.x = 0; changer(); } });
+  $('e-centrer').addEventListener('click', () => { const s = selection(); if (s) { s.x = 0; s.touche = true; changer(); } });
   $('e-retirer').addEventListener('click', () => {
     const s = selection(); if (!s) return;
     if (s.img) logos.splice(logos.indexOf(s), 1);
-    else s.masque = true;   // réapparaît dès que l'on retape le texte
+    else { s.masque = true; s.touche = true; }   // réapparaît dès que l'on retape le texte
     etat.selection = null; majElements(); changer();
   });
 
@@ -612,7 +638,7 @@ export async function demarrer(api) {
       e.stopImmediatePropagation();
       const p = viser(e);
       if (!p || !IMPRIMABLES.includes(p.piece)) return;
-      const el = prise.el;
+      const el = prise.el; el.touche = true;
       if (p.piece !== el.piece) { el.piece = p.piece; prise.dx = prise.dy = 0; }
       el.x = p.x + prise.dx; el.y = p.y + prise.dy;
       if (Math.abs(el.x) < 0.6) el.x = 0;   // aimant sur l'axe
@@ -715,7 +741,7 @@ export async function demarrer(api) {
       reference: reference(), date: new Date().toISOString(), type: p,
       typeLibelle: { liste: 'Design de la liste', import: 'Design fourni par le client', perso: 'Création sur mesure' }[p],
       modele: T.modele,
-      design: p === 'liste' ? designs.get(etat.design).nom : p === 'import' ? `${etat.importe.fichier.name} (${etat.importe.type === 'gabarit' ? 'au format du gabarit' : `image placée : ${etat.cibleImport}`})` : 'à créer',
+      design: p === 'liste' ? `${designs.get(etat.design).nom}${designs.get(etat.design).enImage ? ' (catalogue New Team)' : ''}` : p === 'import' ? `${etat.importe.fichier.name} (${etat.importe.type === 'gabarit' ? 'au format du gabarit' : `image placée : ${etat.cibleImport}`})` : 'à créer',
       couleurs: u.map((i) => ({ role: ROLES[i], nom: nomCouleur(etat.couleurs[i]), hex: etat.couleurs[i] })),
       textes: p === 'perso' ? undefined : { ...etat.textes, police: etat.police },
       elements: p === 'perso' ? undefined : elements().map((e) => ({ nom: e.nom, piece: e.piece, x_cm: +e.x.toFixed(1), y_cm: +e.y.toFixed(1), [e.img ? 'largeur_cm' : 'hauteur_cm']: +(e.img ? e.l : e.h).toFixed(1), rotation: e.rot })),
@@ -789,7 +815,7 @@ export async function demarrer(api) {
     }
   });
 
-  choisirDesign(premier.id); choisirParcours('liste'); majImport();
+  await choisirDesign(premier.id); choisirParcours('liste'); majImport();
   cadrer(); rafraichir();
   window.textile = { etat, textes, logos, photographier, planImpression, decrire, recapitulatif };   // contrôle et tests
 }

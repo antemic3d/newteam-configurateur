@@ -4,7 +4,7 @@
  "modele": "maillot.glb",
  "theme": "theme.css",
  "module": "configurateur.js",
- "version": "1",
+ "version": "2",
  "marque": { "nomEntreprise": "New Team", "nom": "New Team", "sousTitre": "Votre maillot sur mesure", "titrePage": "New Team : créez votre maillot en 3D", "aideGeste": true },
  "reglagesAutorises": false,
  "vues": {

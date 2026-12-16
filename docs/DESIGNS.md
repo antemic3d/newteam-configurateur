@@ -9,13 +9,18 @@
 
    ```json
    "designsImages": [
-     { "id": "volcan", "nom": "Volcan", "image": "designs/volcan.webp", "couleurs": ["#1b1b45", "#ffffff", "#c8102e"] }
+     { "id": "volcan", "nom": "Volcan", "image": "designs/volcan.webp", "vignette": "designs/vignette-volcan.webp",
+       "texte": "#ffffff", "contour": "#1b1b45", "mise": { "nom": { "y": 20, "h": 3.6 } } }
    ]
    ```
-   `couleurs` sert à choisir la teinte des textes ; l'image elle-même n'est pas recolorable.
+   `vignette` : petite image du maillot vu de face, fond transparent (152 × 192 px). `texte` et `contour` : couleurs du nom et du numéro.
+   `mise` (facultatif) déplace `club`, `nom`, `numDos` ou `numDevant` pour ce design : `y` et `h` en cm, `masque: true` pour retirer.
 4. Augmenter `version` dans les deux `maillots.json`.
 
-Ne mettre en ligne que des designs dont New Team a les droits. Plusieurs visuels du catalogue semblent reprendre des planches de manga.
+Les dix designs « Catalogue New Team » viennent des visuels du catalogue 2026 (page 52), repris à environ 10 px par cm : suffisant pour
+une démonstration, insuffisant pour l'impression. Les remplacer par les fichiers d'origine de New Team.
+
+« Planches manga » est une création originale, sans personnage existant.
 
 ## Design recolorable (code)
 

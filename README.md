@@ -1,6 +1,6 @@
 # Configurateur de maillots New Team
 
-Le club crée son maillot en 3D dans le navigateur, de trois façons : choisir un design de la liste, importer le sien,
+Le club crée son maillot en 3D dans le navigateur, de trois façons : choisir un design (catalogue New Team ou recolorable), importer le sien,
 ou demander un design sur mesure. Base : moteur `visionneuse-3d` d'ANTEMIC, inchangé, plus un module textile.
 
 ## Mettre en ligne sur GitHub Pages

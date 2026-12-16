@@ -125,3 +125,7 @@ body.integre .tx-panneau { top: var(--marge); }
 
 .tx-note { grid-column: 1 / -1; margin: -4px 0 12px; }
 .reglages { left: auto !important; right: calc(var(--marge) + 70px); }   /* éditeur à droite : il ne couvre pas le configurateur */
+
+.tx-titre-groupe { margin: 0 0 8px; font: 400 18px/1.1 var(--titre); letter-spacing: .02em; text-transform: uppercase; }
+.tx-grille + .tx-titre-groupe { margin-top: 18px; }
+.tx-design.charge { opacity: .55; cursor: progress; }

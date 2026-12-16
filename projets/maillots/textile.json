@@ -3,38 +3,406 @@
  "objetExterieur": "Maillot_exterieur",
  "patron": "patron.json",
  "coutures": "coutures.webp",
- "gabarits": { "png": "gabarit/gabarit_maillot_4500x2700.png", "svg": "gabarit/gabarit_maillot_echelle1.svg" },
+ "gabarits": {
+  "png": "gabarit/gabarit_maillot_4500x2700.png",
+  "svg": "gabarit/gabarit_maillot_echelle1.svg"
+ },
  "resolution": 4096,
  "resolutionMobile": 2048,
  "resolutionExport": 4500,
  "tailleMaxFichierMo": 15,
- "designOuverture": "mariniere",
- "designs": ["mariniere", "classique", "rayures", "chevron", "echarpe", "eclats", "degrade", "damier", "miparti", "courbes", "epaules", "alveoles"],
- "designsImages": [],
+ "designOuverture": "pieuvre-bleue",
+ "designs": [
+  "planches",
+  "mariniere",
+  "classique",
+  "rayures",
+  "chevron",
+  "echarpe",
+  "eclats",
+  "degrade",
+  "damier",
+  "miparti",
+  "courbes",
+  "epaules",
+  "alveoles"
+ ],
+ "designsImages": [
+  {
+   "id": "rio",
+   "nom": "Rio",
+   "image": "designs/rio.webp",
+   "vignette": "designs/vignette-rio.webp",
+   "texte": "#ffffff",
+   "contour": "#111111",
+   "mise": {
+    "numDevant": {
+     "y": 21.8,
+     "h": 4.4
+    },
+    "nom": {
+     "y": 49.6,
+     "h": 3.8
+    },
+    "club": {
+     "y": 55.6,
+     "h": 2.8
+    },
+    "numDos": {
+     "y": 34.5,
+     "h": 21.5
+    }
+   }
+  },
+  {
+   "id": "pieuvre-rose",
+   "nom": "Pieuvre rose",
+   "image": "designs/pieuvre-rose.webp",
+   "vignette": "designs/vignette-pieuvre-rose.webp",
+   "texte": "#ffffff",
+   "contour": "#111111",
+   "mise": {
+    "numDevant": {
+     "y": 24
+    },
+    "nom": {
+     "y": 17,
+     "h": 4.2
+    },
+    "numDos": {
+     "y": 32,
+     "h": 21
+    },
+    "club": {
+     "y": 11.4,
+     "h": 3
+    }
+   }
+  },
+  {
+   "id": "bandes-roses",
+   "nom": "Bandes roses",
+   "image": "designs/bandes-roses.webp",
+   "vignette": "designs/vignette-bandes-roses.webp",
+   "texte": "#111111",
+   "contour": "#ffc2e4",
+   "mise": {
+    "numDevant": {
+     "y": 21.8,
+     "h": 4.4
+    },
+    "nom": {
+     "y": 49.6,
+     "h": 3.8
+    },
+    "club": {
+     "y": 55.6,
+     "h": 2.8
+    },
+    "numDos": {
+     "y": 34.5,
+     "h": 21.5
+    }
+   }
+  },
+  {
+   "id": "roses",
+   "nom": "Roses",
+   "image": "designs/roses.webp",
+   "vignette": "designs/vignette-roses.webp",
+   "texte": "#111111",
+   "contour": "#ff77bb",
+   "mise": {
+    "numDevant": {
+     "y": 21.8,
+     "h": 4.4
+    },
+    "nom": {
+     "y": 49.6,
+     "h": 3.8
+    },
+    "club": {
+     "y": 55.6,
+     "h": 2.8
+    },
+    "numDos": {
+     "y": 34.5,
+     "h": 21.5
+    }
+   }
+  },
+  {
+   "id": "auvergne-rose",
+   "nom": "Auvergne rose",
+   "image": "designs/auvergne-rose.webp",
+   "vignette": "designs/vignette-auvergne-rose.webp",
+   "texte": "#ffffff",
+   "contour": "#d9529a",
+   "mise": {
+    "numDevant": {
+     "y": 21.8,
+     "h": 4.4
+    },
+    "nom": {
+     "y": 19
+    }
+   }
+  },
+  {
+   "id": "auvergne-bleu",
+   "nom": "Auvergne bleu",
+   "image": "designs/auvergne-bleu.webp",
+   "vignette": "designs/vignette-auvergne-bleu.webp",
+   "texte": "#002c77",
+   "contour": "#66aed6",
+   "mise": {
+    "numDevant": {
+     "y": 21.8,
+     "h": 4.4
+    },
+    "nom": {
+     "y": 19.2,
+     "h": 3.4
+    },
+    "club": {
+     "y": 52,
+     "h": 3
+    },
+    "numDos": {
+     "y": 35.4,
+     "h": 22
+    }
+   }
+  },
+  {
+   "id": "pieuvre-bleue",
+   "nom": "Pieuvre bleue",
+   "image": "designs/pieuvre-bleue.webp",
+   "vignette": "designs/vignette-pieuvre-bleue.webp",
+   "texte": "#ffffff",
+   "contour": "#111111",
+   "mise": {
+    "numDevant": {
+     "y": 24
+    },
+    "nom": {
+     "y": 44.4,
+     "h": 3.4
+    },
+    "club": {
+     "y": 49.6,
+     "h": 2.6
+    },
+    "numDos": {
+     "y": 29.6,
+     "h": 21.5
+    }
+   }
+  },
+  {
+   "id": "gentleman",
+   "nom": "Gentleman",
+   "image": "designs/gentleman.webp",
+   "vignette": "designs/vignette-gentleman.webp",
+   "texte": "#2dbbfb",
+   "contour": "#111111",
+   "mise": {
+    "numDevant": {
+     "y": 21.8,
+     "h": 4.4
+    }
+   }
+  },
+  {
+   "id": "cravate",
+   "nom": "Cravate",
+   "image": "designs/cravate.webp",
+   "vignette": "designs/vignette-cravate.webp",
+   "texte": "#ffffff",
+   "contour": "#0488d2",
+   "mise": {
+    "numDevant": {
+     "masque": true
+    }
+   }
+  },
+  {
+   "id": "movember",
+   "nom": "Movember",
+   "image": "designs/movember.webp",
+   "vignette": "designs/vignette-movember.webp",
+   "texte": "#ffffff",
+   "contour": "#0488d2",
+   "mise": {
+    "numDevant": {
+     "y": 21.8,
+     "h": 4.4
+    },
+    "nom": {
+     "y": 21.2,
+     "h": 3.4
+    },
+    "club": {
+     "y": 52,
+     "h": 3
+    },
+    "numDos": {
+     "y": 36.8,
+     "h": 21.5
+    }
+   }
+  }
+ ],
  "palette": [
-  { "nom": "Blanc", "hex": "#ffffff" }, { "nom": "Gris", "hex": "#a9adb3" }, { "nom": "Noir", "hex": "#111111" },
-  { "nom": "Marine", "hex": "#10163f" }, { "nom": "Encre", "hex": "#1b1b45" }, { "nom": "Royal", "hex": "#0b5fd0" },
-  { "nom": "Ciel", "hex": "#8fc7ea" }, { "nom": "Turquoise", "hex": "#12a5b0" }, { "nom": "Sapin", "hex": "#07483f" },
-  { "nom": "Vert", "hex": "#0c8a4a" }, { "nom": "Anis", "hex": "#a6cf2c" }, { "nom": "Jaune", "hex": "#f7c600" },
-  { "nom": "Orange", "hex": "#f0532d" }, { "nom": "Rouge", "hex": "#c8102e" }, { "nom": "Bordeaux", "hex": "#6b1030" },
-  { "nom": "Rose", "hex": "#e83f8e" }, { "nom": "Rose pâle", "hex": "#f6b9d3" }, { "nom": "Violet", "hex": "#5b2a86" }
+  {
+   "nom": "Blanc",
+   "hex": "#ffffff"
+  },
+  {
+   "nom": "Gris",
+   "hex": "#a9adb3"
+  },
+  {
+   "nom": "Noir",
+   "hex": "#111111"
+  },
+  {
+   "nom": "Marine",
+   "hex": "#10163f"
+  },
+  {
+   "nom": "Encre",
+   "hex": "#1b1b45"
+  },
+  {
+   "nom": "Royal",
+   "hex": "#0b5fd0"
+  },
+  {
+   "nom": "Ciel",
+   "hex": "#8fc7ea"
+  },
+  {
+   "nom": "Turquoise",
+   "hex": "#12a5b0"
+  },
+  {
+   "nom": "Sapin",
+   "hex": "#07483f"
+  },
+  {
+   "nom": "Vert",
+   "hex": "#0c8a4a"
+  },
+  {
+   "nom": "Anis",
+   "hex": "#a6cf2c"
+  },
+  {
+   "nom": "Jaune",
+   "hex": "#f7c600"
+  },
+  {
+   "nom": "Orange",
+   "hex": "#f0532d"
+  },
+  {
+   "nom": "Rouge",
+   "hex": "#c8102e"
+  },
+  {
+   "nom": "Bordeaux",
+   "hex": "#6b1030"
+  },
+  {
+   "nom": "Rose",
+   "hex": "#e83f8e"
+  },
+  {
+   "nom": "Rose pâle",
+   "hex": "#f6b9d3"
+  },
+  {
+   "nom": "Violet",
+   "hex": "#5b2a86"
+  }
  ],
  "polices": [
-  { "nom": "Anton", "fichier": "fonts/anton-latin-400-normal.woff2" },
-  { "nom": "Bebas Neue", "fichier": "fonts/bebas-neue-latin-400-normal.woff2" },
-  { "nom": "Teko", "fichier": "fonts/teko-latin-600-normal.woff2" },
-  { "nom": "Graduate", "fichier": "fonts/graduate-latin-400-normal.woff2" },
-  { "nom": "Russo One", "fichier": "fonts/russo-one-latin-400-normal.woff2" },
-  { "nom": "Saira", "fichier": "fonts/saira-condensed-latin-800-normal.woff2" }
+  {
+   "nom": "Anton",
+   "fichier": "fonts/anton-latin-400-normal.woff2"
+  },
+  {
+   "nom": "Bebas Neue",
+   "fichier": "fonts/bebas-neue-latin-400-normal.woff2"
+  },
+  {
+   "nom": "Teko",
+   "fichier": "fonts/teko-latin-600-normal.woff2"
+  },
+  {
+   "nom": "Graduate",
+   "fichier": "fonts/graduate-latin-400-normal.woff2"
+  },
+  {
+   "nom": "Russo One",
+   "fichier": "fonts/russo-one-latin-400-normal.woff2"
+  },
+  {
+   "nom": "Saira",
+   "fichier": "fonts/saira-condensed-latin-800-normal.woff2"
+  }
  ],
- "textes": { "club": "Votre club", "nom": "Prénom", "numero": "10" },
+ "textes": {
+  "club": "Votre club",
+  "nom": "Prénom",
+  "numero": "10"
+ },
  "tailles": [
-  { "groupe": "Adulte", "tailles": ["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL"] },
-  { "groupe": "Enfant", "tailles": ["4 ans", "6 ans", "8 ans", "10 ans", "12 ans", "14 ans"] }
+  {
+   "groupe": "Adulte",
+   "tailles": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL",
+    "3XL",
+    "4XL",
+    "5XL"
+   ]
+  },
+  {
+   "groupe": "Enfant",
+   "tailles": [
+    "4 ans",
+    "6 ans",
+    "8 ans",
+    "10 ans",
+    "12 ans",
+    "14 ans"
+   ]
+  }
  ],
  "options": [
-  { "id": "col", "libelle": "Col", "choix": ["Col R", "Col V", "Col polo"] },
-  { "id": "manches", "libelle": "Manches", "choix": ["Courtes", "Longues"] }
+  {
+   "id": "col",
+   "libelle": "Col",
+   "choix": [
+    "Col R",
+    "Col V",
+    "Col polo"
+   ]
+  },
+  {
+   "id": "manches",
+   "libelle": "Manches",
+   "choix": [
+    "Courtes",
+    "Longues"
+   ]
+  }
  ],
  "noteOptions": "L’aperçu 3D montre le col R et les manches courtes.",
  "demande": {
@@ -42,5 +410,7 @@
   "url": "",
   "email": "",
   "confidentialite": "Vos coordonnées et vos fichiers servent uniquement à traiter votre demande."
- }
+ },
+ "titreImages": "Catalogue New Team",
+ "titreListe": "À vos couleurs"
 }
