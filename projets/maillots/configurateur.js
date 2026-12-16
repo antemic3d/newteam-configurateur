@@ -100,7 +100,10 @@ export async function demarrer(api) {
     designs.set(d.id, e);
     try { if (d.vignette) e.mini = await image(avecVersion(d.vignette)); } catch { console.warn('[textile] vignette absente', d.vignette); }
   }));
-  const chargerImage = async (d) => { if (d.enImage && !d.img) d.img = await (d.attente ??= image(avecVersion(d.image))); return d; };
+  const chargerImage = async (d) => { if (d.enImage && !d.img) {
+    const c = d.motifTexte?.calque;
+    [d.img, d.calque] = await (d.attente ??= Promise.all([image(avecVersion(d.image)), c && image(avecVersion(c.image))]));
+  } return d; };
   const premier = designs.get(T.designOuverture) ?? [...designs.values()][0];
   await chargerImage(premier).catch(() => { console.warn('[textile] design d’ouverture absent'); });
 
@@ -161,7 +164,7 @@ export async function demarrer(api) {
   function dessinerFond(g, d, c, imp) {
     g.fillStyle = c[0]; g.fillRect(0, 0, LP, HP);
     if (imp?.type === 'gabarit') { g.drawImage(imp.img, 0, 0, LP, HP); return; }
-    if (!imp && d.enImage) { if (d.img) g.drawImage(d.img, 0, 0, LP, HP); return; }
+    if (!imp && d.enImage) { if (d.img) g.drawImage(d.img, 0, 0, LP, HP); if (d.motifTexte) dessinerMotif(g, d); return; }
     for (const nom of Object.keys(traces)) {
       dansPiece(g, nom, () => {
         if (!imp) { d.dessiner(g, nom, c, POLICE_TITRE); return; }
@@ -174,20 +177,46 @@ export async function demarrer(api) {
       });
     }
   }
+  // motif fait d'un texte du client, répété en diagonale (design « Movember »)
+  function dessinerMotif(g, d) {
+    const m = d.motifTexte, s = String(etat.textes[m.cle]).trim().toUpperCase();
+    if (s) {
+      const f = `${U}px "Maillot ${etat.police}"`;
+      mesureur.font = f;
+      const e = m.h / (mesureur.measureText('H').actualBoundingBoxAscent || 70), l = mesureur.measureText(s).width * e + m.h * 0.75;
+      for (const z of m.zones) dansPiece(g, z.piece, () => {
+        g.beginPath(); g.rect(-60, z.depuis ?? -20, 120, 130); g.clip();
+        g.translate(0, 37); g.rotate((m.angle * Math.PI) / 180);
+        g.font = f; g.fillStyle = z.couleur;
+        for (let i = -8; i <= 8; i++) for (let x = -((((i * 0.5) % 1) + 1) % 1) * l - Math.ceil(60 / l) * l; x < 60; x += l) {
+          g.save(); g.translate(x, i * m.pas); g.scale(e, e); g.fillText(s, 0, 0); g.restore();
+        }
+      });
+    }
+    const c = m.calque;
+    if (c && d.calque) dansPiece(g, c.piece, () => { const h = (c.l * d.calque.height) / d.calque.width; g.drawImage(d.calque, c.x - c.l / 2, c.y - h / 2, c.l, h); });
+  }
   // textes : mesurés puis dessinés à grande taille réduite, pour éviter les arrondis de police
   const U = 100;
+  const INTERLIGNE = 1.32;
   function mesurerTexte(t) {
-    const s = String(etat.textes[t.cle]).trim().toUpperCase();
+    const s = String(etat.textes[t.cle]).trim().replace(/\s+/g, ' ').toUpperCase();
     mesureur.font = `${U}px "Maillot ${etat.police}"`;
-    const cap = mesureur.measureText('H').actualBoundingBoxAscent || 70, m = mesureur.measureText(s);
-    let e = t.h / cap;
-    const l = (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) * e, serre = l > t.max ? t.max / l : 1;   // nom long : resserré
-    return { s, e, cap, serre, g: m.actualBoundingBoxLeft, larg: m.actualBoundingBoxLeft + m.actualBoundingBoxRight };
+    const cap = mesureur.measureText('H').actualBoundingBoxAscent || 70, e = t.h / cap;
+    const mesure = (x) => { const m = mesureur.measureText(x); return { s: x, g: m.actualBoundingBoxLeft, larg: m.actualBoundingBoxLeft + m.actualBoundingBoxRight }; };
+    let lignes = [mesure(s)];
+    if (lignes[0].larg * e > t.max * 1.2 && s.includes(' ')) {   // texte long : deux lignes, coupées au plus équilibré
+      const mots = s.split(' ');
+      lignes = mots.slice(1).map((_, i) => [mots.slice(0, i + 1), mots.slice(i + 1)].map((x) => mesure(x.join(' '))))
+        .sort((a, b) => Math.max(a[0].larg, a[1].larg) - Math.max(b[0].larg, b[1].larg))[0];
+    }
+    const larg = Math.max(...lignes.map((l) => l.larg));
+    return { lignes, e, cap, larg, serre: Math.min(1, t.max / (larg * e)) };   // encore trop long : resserré
   }
   function boite(el) {
     if (el.img) return [el.l, (el.l * el.img.height) / el.img.width];
     const m = mesurerTexte(el);
-    return [m.larg * m.e * m.serre, el.h];
+    return [m.larg * m.e * m.serre, el.h * (1 + (m.lignes.length - 1) * INTERLIGNE)];
   }
   function dessinerElement(g, el) {
     g.translate(el.x, el.y); g.rotate((el.rot * Math.PI) / 180);
@@ -195,9 +224,9 @@ export async function demarrer(api) {
     const m = mesurerTexte(el);
     g.scale(m.e * m.serre, m.e);
     g.font = `${U}px "Maillot ${etat.police}"`; g.lineJoin = 'round';
-    const x = m.g - m.larg / 2, y = m.cap / 2;
-    g.strokeStyle = etat.couleurs[4]; g.lineWidth = Math.max(0.55, el.h * 0.075) / m.e; g.strokeText(m.s, x, y);
-    g.fillStyle = etat.couleurs[3]; g.fillText(m.s, x, y);
+    const pose = (f) => m.lignes.forEach((l, i) => f.call(g, l.s, l.g - l.larg / 2, m.cap / 2 + (i - (m.lignes.length - 1) / 2) * m.cap * INTERLIGNE));
+    g.strokeStyle = etat.couleurs[4]; g.lineWidth = Math.max(0.55, el.h * 0.075) / m.e; pose(g.strokeText);
+    g.fillStyle = etat.couleurs[3]; pose(g.fillText);
   }
   function dessinerSelection(g, el, k) {
     const [l, h] = boite(el), m = 0.8;
@@ -240,7 +269,11 @@ export async function demarrer(api) {
     composer(gp, plan.width, plan.height, { fond: cache, selection: true });
     texture.needsUpdate = true; fondSale = planSale = false;
   }
-  function changer(f = false) { if (f) fondSale = true; planSale = true; emettre(); }
+  let cleMotif = '';
+  function changer(f = false) {
+    const m = designCourant().motifTexte, k = m ? `${etat.textes[m.cle]}|${etat.police}` : '';
+    if (f || k !== cleMotif) fondSale = true;
+    cleMotif = k; planSale = true; emettre(); }
 
   // ------------------------------------------------------------------ scène
   for (const o of mailles) { o.castShadow = o.receiveShadow = true; }
@@ -310,7 +343,7 @@ export async function demarrer(api) {
       </div>
       <div class="tx-bloc" id="tx-bloc-textes">
         <h3>Nom et numéro</h3>
-        <label class="tx-champ">Nom du club<input id="tx-t-club" data-t="club" maxlength="28" autocomplete="off"></label>
+        <label class="tx-champ">Nom du club ou message<input id="tx-t-club" data-t="club" maxlength="44" autocomplete="off"></label>
         <div class="tx-deux"><label class="tx-champ">Prénom<input id="tx-t-nom" data-t="nom" maxlength="24" autocomplete="off"></label>
           <label class="tx-champ">Numéro<input id="tx-t-numero" data-t="numero" maxlength="2" inputmode="numeric" autocomplete="off"></label></div>
         <label class="tx-champ">Police<select id="tx-police"></select></label>
@@ -431,7 +464,8 @@ export async function demarrer(api) {
       vignette(b.firstChild, d, actif ? etat.couleurs : d.couleurs);
     }
   }
-  let demandeDesign = 0;
+  let demandeDesign = 0, clubPropose = etat.textes.club;
+  const texteDepart = (cle) => designs.get(etat.design)?.textes?.[cle] ?? T.textes[cle];
   async function choisirDesign(id) {
     const d = designs.get(id);
     if (!d) return;
@@ -444,6 +478,8 @@ export async function demarrer(api) {
       if (n !== demandeDesign) return;   // un autre design a été choisi entre-temps
     }
     etat.design = id;
+    // texte proposé par le design, tant que le client n'a pas saisi le sien
+    if (etat.textes.club === clubPropose) { clubPropose = etat.textes.club = texteDepart('club'); $('t-club').value = clubPropose; }
     // place des textes propre au design, sauf pour ceux que le client a déplacés
     // (choix : retiré ou remis par le client, il l'emporte sur le réglage du design)
     textes.forEach((t, i) => {
@@ -584,7 +620,7 @@ export async function demarrer(api) {
     const i = $(`t-${cle}`);
     i.value = etat.textes[cle];
     i.addEventListener('input', () => { if (cle === 'numero') i.value = i.value.replace(/\D/g, ''); etat.textes[cle] = i.value; const l = textes.filter((t) => t.cle === cle); if (l.every((t) => t.masque)) for (const t of l) t.masque = t.choix = false; majElements(); changer(); });
-    i.addEventListener('focus', () => allerVue('dos'));
+    i.addEventListener('focus', () => { if (cle === 'club' && i.value === clubPropose) i.select(); voirPiece(textes.find((t) => t.cle === cle)); });
   }
   $('police').append(...T.polices.map((p) => option(p.nom)));
   $('police').addEventListener('change', (e) => { etat.police = e.target.value; changer(); });
@@ -663,7 +699,7 @@ export async function demarrer(api) {
     if (el.img) { logosRetires.splice(logosRetires.indexOf(el), 1); logos.push(el); }
     else {
       el.masque = el.choix = false;
-      if (!String(etat.textes[el.cle]).trim()) { etat.textes[el.cle] = T.textes[el.cle]; $(`t-${el.cle}`).value = T.textes[el.cle]; }
+      if (!String(etat.textes[el.cle]).trim()) { etat.textes[el.cle] = texteDepart(el.cle); if (el.cle === 'club') clubPropose = etat.textes.club; $(`t-${el.cle}`).value = etat.textes[el.cle]; }
     }
     etat.selection = el.id; majElements(); changer(); voirPiece(el);
   }
@@ -853,7 +889,7 @@ export async function demarrer(api) {
     $('d-titre').textContent = perso ? 'Votre demande de design' : 'Votre demande de devis';
     F.hidden = false; $('fin').hidden = true; $('erreur').hidden = true;
     $('droits').hidden = !fichiersClient().length;
-    if (!F.elements.club.value && etat.textes.club !== T.textes.club) F.elements.club.value = etat.textes.club;
+    if (!F.elements.club.value && etat.textes.club !== clubPropose) F.elements.club.value = etat.textes.club;
     apercus = perso ? [] : await photographier(['face', 'dos']);
     $('apercus').replaceChildren(...apercus); $('apercus').hidden = !apercus.length; D.classList.toggle('sans-apercu', !apercus.length);
     D.showModal();

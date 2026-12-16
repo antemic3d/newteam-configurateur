@@ -45,13 +45,17 @@
      "h": 3.8
     },
     "club": {
-     "y": 55.6,
-     "h": 2.8
+     "y": 17,
+     "h": 2.3,
+     "max": 26
     },
     "numDos": {
      "y": 34.5,
      "h": 21.5
     }
+   },
+   "textes": {
+    "club": "Tous ensemble contre le cancer du sein"
    }
   },
   {
@@ -74,9 +78,14 @@
      "h": 21
     },
     "club": {
-     "y": 11.4,
-     "h": 3
+     "piece": "devant",
+     "y": 42.9,
+     "h": 2.3,
+     "max": 26
     }
+   },
+   "textes": {
+    "club": "Tous ensemble contre le cancer du sein"
    }
   },
   {
@@ -96,13 +105,17 @@
      "h": 3.8
     },
     "club": {
-     "y": 55.6,
-     "h": 2.8
+     "y": 14.7,
+     "h": 2.3,
+     "max": 26
     },
     "numDos": {
      "y": 34.5,
      "h": 21.5
     }
+   },
+   "textes": {
+    "club": "Tous ensemble contre le cancer du sein"
    }
   },
   {
@@ -122,13 +135,17 @@
      "h": 3.8
     },
     "club": {
-     "y": 55.6,
-     "h": 2.8
+     "y": 14.5,
+     "h": 2.3,
+     "max": 26
     },
     "numDos": {
      "y": 34.5,
      "h": 21.5
     }
+   },
+   "textes": {
+    "club": "Tous ensemble contre le cancer du sein"
    }
   },
   {
@@ -145,7 +162,17 @@
     },
     "nom": {
      "y": 19
+    },
+    "club": {
+     "piece": "devant",
+     "x": 0.6,
+     "y": 45.5,
+     "h": 2.3,
+     "max": 26
     }
+   },
+   "textes": {
+    "club": "Tous ensemble contre le cancer du sein"
    }
   },
   {
@@ -165,13 +192,17 @@
      "h": 3.4
     },
     "club": {
-     "y": 52,
-     "h": 3
+     "x": 0.5,
+     "y": 14.4,
+     "h": 3.4
     },
     "numDos": {
      "y": 35.4,
      "h": 22
     }
+   },
+   "textes": {
+    "club": "Movember"
    }
   },
   {
@@ -190,13 +221,16 @@
      "h": 3.4
     },
     "club": {
-     "y": 49.6,
-     "h": 2.6
+     "y": 11.2,
+     "h": 3.4
     },
     "numDos": {
      "y": 29.6,
      "h": 21.5
     }
+   },
+   "textes": {
+    "club": "Movember"
    }
   },
   {
@@ -239,7 +273,7 @@
      "h": 4.4
     },
     "nom": {
-     "y": 21.2,
+     "y": 22.6,
      "h": 3.4
     },
     "club": {
@@ -249,6 +283,33 @@
     "numDos": {
      "y": 36.8,
      "h": 21.5
+    }
+   },
+   "textes": {
+    "club": "Movember"
+   },
+   "motifTexte": {
+    "cle": "club",
+    "angle": -17,
+    "h": 6.2,
+    "pas": 9.3,
+    "zones": [
+     {
+      "piece": "devant",
+      "depuis": 31.7,
+      "couleur": "#0492d8"
+     },
+     {
+      "piece": "dos",
+      "couleur": "#0a4f97"
+     }
+    ],
+    "calque": {
+     "image": "designs/movember-moustache.webp",
+     "piece": "dos",
+     "x": 0,
+     "y": 16.5,
+     "l": 23
     }
    }
   }
