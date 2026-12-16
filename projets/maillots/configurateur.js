@@ -352,7 +352,8 @@ export async function demarrer(api) {
       <div class="tx-bloc" id="tx-bloc-logos">
         <h3>Logos</h3>
         <div class="tx-ajout"><label class="tx-champ">Emplacement<select id="tx-emplacement"></select></label>
-          <label class="tx-bouton tx-secondaire"><input type="file" id="tx-logo" accept=".png,.jpg,.jpeg,.webp,.svg">${ico('plus')}Ajouter</label></div>
+          <label class="tx-bouton tx-secondaire"><input type="file" id="tx-logo" accept=".png,.jpg,.jpeg,.webp,.svg">${ico('plus')}<span id="tx-logo-libelle">Ajouter</span></label></div>
+        <p class="tx-aide" id="tx-logo-aide"></p>
         <p class="tx-message" id="tx-message3" role="status" hidden></p>
         <div class="tx-elements" id="tx-elements"></div>
         <div id="tx-retires" hidden><p class="tx-label">Éléments retirés, cliquez pour remettre</p><div class="tx-elements"></div></div>
@@ -628,18 +629,40 @@ export async function demarrer(api) {
 
   // --- logos et éléments posés
   $('emplacement').append(...Object.entries(EMPLACEMENTS).map(([v, e]) => option(v, e.libelle)));
-  let compteur = 0;
+  $('emplacement').prepend(Object.assign(option('', 'Position libre'), { hidden: true, disabled: true }));
+  let compteur = 0, placeVoulue = 'coeur';
+  // logo que la liste déplace : celui qui est sélectionné, sinon le dernier posé
+  const logoVise = () => logos.find((l) => l.id === etat.selection) ?? logos.at(-1);
+  const placeDe = (l) => Object.keys(EMPLACEMENTS).find((k) => { const e = EMPLACEMENTS[k]; return e.piece === l.piece && Math.hypot(e.x - l.x, e.y - l.y) < 1.5; }) ?? '';
+  const tailleA = (img, l) => { const h = (l * img.height) / img.width, hMax = l * 1.25; return h > hMax ? (l * hMax) / h : l; };   // logo très haut : on limite la hauteur
+  function majEmplacement() {
+    const l = logoVise(), exemple = logos.some((x) => x.maison);
+    $('emplacement').value = l ? placeDe(l) : placeVoulue;
+    $('logo-libelle').textContent = exemple ? 'Votre logo' : 'Ajouter';
+    $('logo-aide').textContent = exemple ? 'Le logo New Team est un exemple : le vôtre prendra sa place.' : l ? `La liste déplace « ${l.nom} ».` : '';
+  }
+  $('emplacement').addEventListener('change', (ev) => {
+    const e = EMPLACEMENTS[ev.target.value], l = logoVise();
+    placeVoulue = ev.target.value;
+    if (l) {
+      Object.assign(l, { piece: e.piece, x: e.x, y: e.y, l: tailleA(l.img, e.l), rot: 0, touche: true });
+      l.depart = { piece: l.piece, x: l.x, y: l.y, l: l.l, rot: 0 };
+      etat.selection = l.id; majElements(); changer();
+    }
+    allerVue(e.vue);
+  });
   depot(null, $('logo'), async ([f]) => {
     message('message3', 'Lecture du fichier…');
     try {
-      const i = await lireImage(f, T.tailleMaxFichierMo), e = EMPLACEMENTS[$('emplacement').value];
-      const h = (e.l * i.h) / i.l, hMax = e.l * 1.25;   // logo très haut : on limite la hauteur
-      const el = { id: `logo${++compteur}`, nom: f.name, piece: e.piece, x: e.x, y: e.y, l: h > hMax ? (e.l * hMax) / h : e.l, rot: 0, img: i.img, origine: i.img, fichier: f, px: i.vectoriel ? Infinity : i.l, blanc: false };
+      const i = await lireImage(f, T.tailleMaxFichierMo), m = logos.findIndex((l) => l.maison), libre = (k) => !logos.some((o) => o.piece === EMPLACEMENTS[k].piece && Math.hypot(o.x - EMPLACEMENTS[k].x, o.y - EMPLACEMENTS[k].y) < 5);
+      // premier logo du client : il remplace l'exemple, à la même place ; les suivants vont au premier emplacement libre
+      const exemple = m >= 0 ? logos.splice(m, 1)[0] : null;
+      if (exemple) logosRetires.push(exemple);
+      const e = exemple ?? EMPLACEMENTS[logos.length ? Object.keys(EMPLACEMENTS).find(libre) ?? placeVoulue : placeVoulue];
+      const el = { id: `logo${++compteur}`, nom: f.name, piece: e.piece, x: e.x, y: e.y, l: tailleA(i.img, e.l), rot: e.rot ?? 0, img: i.img, origine: i.img, fichier: f, px: i.vectoriel ? Infinity : i.l, blanc: false };
       el.depart = { piece: el.piece, x: el.x, y: el.y, l: el.l, rot: 0 };
       logos.push(el); etat.selection = el.id;
-      const suite = Object.keys(EMPLACEMENTS).find((k) => !logos.some((o) => o.piece === EMPLACEMENTS[k].piece && Math.hypot(o.x - EMPLACEMENTS[k].x, o.y - EMPLACEMENTS[k].y) < 5));
-      if (suite) $('emplacement').value = suite;
-      message('message3', ''); majElements(); changer(); allerVue(e.vue);
+      message('message3', ''); majElements(); changer(); voirPiece(el);
     } catch (e) { message('message3', e.message, true); }
   });
   const selection = () => elementsVisibles().find((e) => e.id === etat.selection);
@@ -660,6 +683,7 @@ export async function demarrer(api) {
       b.addEventListener('click', () => remettre(el));
       return b;
     }));
+    majEmplacement();
     const s = selection();
     $('edition').hidden = !s;
     if (!s) return;

@@ -4,7 +4,7 @@
   "modele": "../maillots/maillot.glb",
   "theme": "../maillots/theme.css",
   "module": "../maillots/configurateur.js",
-  "version": "7",
+  "version": "8",
   "marque": {
     "logo": "../maillots/logo-new-team.svg",
     "tailleLogo": 54,

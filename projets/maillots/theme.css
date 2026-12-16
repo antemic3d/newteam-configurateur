@@ -209,3 +209,7 @@ body .reglages .sous-titre { font-size: 13px; font-weight: 700; color: var(--mar
   /* éditeur ouvert : barre et fiche restent dans la zone libre, entre les deux panneaux */
   .scene:has(.reglages:not(.ferme)) .parcours { left: calc(var(--panneau) + 2 * var(--marge)); right: calc(var(--marge) + 424px); max-width: none; width: fit-content; transform: none; }
 }
+/* placement en cours : les pastilles existantes laissent passer le clic */
+.scene:has(#rg-pt-placer.actif, #rg-pt-pivot.actif) .pastille { pointer-events: none !important; opacity: .45; }
+#tx-logo-aide:empty { display: none; }
+#tx-logo-aide { margin: 8px 0 10px; }
