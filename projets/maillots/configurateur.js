@@ -17,7 +17,7 @@ const { reference, recapitulatif, construireZip, telecharger, envoyer } = await 
 const IMPRIMABLES = ['devant', 'dos', 'mancheG', 'mancheD'];
 const LIBELLE_PIECE = { devant: 'devant', dos: 'dos', mancheG: 'manche gauche', mancheD: 'manche droite' };
 const EMPLACEMENTS = {
-  coeur: { libelle: 'Cœur', piece: 'devant', x: 9, y: 19, l: 7, vue: 'face' },
+  coeur: { libelle: 'Poitrine gauche (cœur)', piece: 'devant', x: 9, y: 19, l: 7, vue: 'face' },
   droite: { libelle: 'Poitrine droite', piece: 'devant', x: -9, y: 19, l: 7, vue: 'face' },
   ventre: { libelle: 'Devant, centre', piece: 'devant', x: 0, y: 42, l: 24, vue: 'face' },
   basDos: { libelle: 'Bas du dos', piece: 'dos', x: 0, y: 60, l: 22, vue: 'dos' },
@@ -119,7 +119,7 @@ export async function demarrer(api) {
     { id: 'numDevant', cle: 'numero', nom: 'Numéro devant', piece: 'devant', x: 0, y: 27, h: 5, rot: 0, max: 12 },
   ];
   const placesTextes = structuredClone(textes);   // positions d'origine, reprises à chaque changement de design
-  const logos = [];
+  const logos = [], logosRetires = [];
   // logo de la maison (vectoriel) : posé d'office, le client peut le déplacer, le retirer ou le remettre
   let logoMaison = null;
   if (T.logoMaison) {
@@ -127,6 +127,7 @@ export async function demarrer(api) {
       const i = await image(avecVersion(T.logoMaison.image)), c = canevas(1400, Math.round((1400 * i.naturalHeight) / i.naturalWidth));
       c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
       logoMaison = { id: 'maison', maison: true, rot: 0, px: Infinity, img: c, ...T.logoMaison };
+      logoMaison.depart = { piece: logoMaison.piece, x: logoMaison.x, y: logoMaison.y, l: logoMaison.l, rot: 0 };
       logos.push({ ...logoMaison });
     } catch { console.warn('[textile] logo de la maison absent', T.logoMaison.image); }
   }
@@ -287,9 +288,8 @@ export async function demarrer(api) {
             <p class="tx-label">Placer l’image sur</p>
             <div class="tx-choix" id="tx-cible" role="radiogroup" aria-label="Placer l’image sur">
               <button role="radio" data-c="devant">Devant</button><button role="radio" data-c="dos">Dos</button><button role="radio" data-c="deux">Les deux</button><button role="radio" data-c="tout">Tout</button></div>
-            <label class="tx-curseur">Taille<input type="range" id="tx-i-ech" min="0.3" max="3" step="0.01"></label>
-            <label class="tx-curseur">Gauche, droite<input type="range" id="tx-i-x" min="-40" max="40" step="0.5"></label>
-            <label class="tx-curseur">Haut, bas<input type="range" id="tx-i-y" min="-50" max="50" step="0.5"></label>
+            <div id="tx-regles-import"></div>
+            <button class="tx-lien" id="tx-i-origine">Valeurs de départ</button>
           </div>
         </div>
         <p class="tx-aide">Vous avez un graphiste ? Le gabarit donne l’emplacement exact de chaque pièce. Un fichier rendu au format du gabarit est reconnu et posé automatiquement.</p>
@@ -317,17 +317,16 @@ export async function demarrer(api) {
       </div>
       <div class="tx-bloc" id="tx-bloc-logos">
         <h3>Logos</h3>
-        <div class="tx-deux tx-ajout"><label class="tx-champ">Emplacement<select id="tx-emplacement"></select></label>
+        <div class="tx-ajout"><label class="tx-champ">Emplacement<select id="tx-emplacement"></select></label>
           <label class="tx-bouton tx-secondaire"><input type="file" id="tx-logo" accept=".png,.jpg,.jpeg,.webp,.svg">${ico('plus')}Ajouter</label></div>
         <p class="tx-message" id="tx-message3" role="status" hidden></p>
         <div class="tx-elements" id="tx-elements"></div>
-        <button class="tx-lien" id="tx-remettre" hidden>${ico('plus')}<span></span></button>
+        <div id="tx-retires" hidden><p class="tx-label">Éléments retirés, cliquez pour remettre</p><div class="tx-elements"></div></div>
         <div class="tx-edition" id="tx-edition" hidden>
-          <label class="tx-curseur">Taille<input type="range" id="tx-e-taille" step="0.1"></label>
-          <label class="tx-curseur">Rotation<input type="range" id="tx-e-rot" min="-180" max="180" step="1"></label>
+          <div id="tx-regles-element"></div>
           <label class="tx-case" id="tx-ligne-blanc"><input type="checkbox" id="tx-e-blanc">Effacer le fond blanc</label>
           <p class="tx-avert" id="tx-e-dpi" hidden></p>
-          <div class="tx-actions"><button class="tx-lien" id="tx-e-centrer">Centrer</button><button class="tx-lien" id="tx-e-retirer">Retirer</button></div>
+          <div class="tx-actions"><button class="tx-lien" id="tx-e-centrer">Centrer</button><button class="tx-lien" id="tx-e-origine">Valeurs de départ</button><button class="tx-lien" id="tx-e-retirer">Retirer</button></div>
         </div>
         <p class="tx-aide">Faites glisser un logo, un nom ou un numéro directement sur le maillot.</p>
       </div>
@@ -360,6 +359,26 @@ export async function demarrer(api) {
   </dialog>`;
   scene.append(racine);
   const $ = (id) => racine.querySelector(`#tx-${id}`);
+  // réglage = curseur + valeur exacte au clavier (virgule acceptée, flèches haut et bas, valeur bornée)
+  function regle(parent, { libelle, unite, pas, lire, ecrire, bornes }) {
+    const d = document.createElement('div'), l = document.createElement('span'), c = document.createElement('input'), v = document.createElement('span'), n = document.createElement('input'), u = document.createElement('span');
+    d.className = 'tx-regle'; l.textContent = libelle; v.className = 'tx-valeur'; u.textContent = unite; v.append(n, u); d.append(l, c, v); parent.append(d);
+    c.type = 'range'; c.step = pas; c.setAttribute('aria-label', libelle);
+    n.type = 'text'; n.inputMode = 'text'; n.autocomplete = 'off'; n.setAttribute('aria-label', `${libelle}, en ${{ '°': 'degrés', '%': 'pour cent' }[unite] ?? unite}`);
+    const deci = pas < 1 ? 1 : 0, texte = (x) => (Math.round(x * 10 ** deci) / 10 ** deci || 0).toString().replace('.', ',');
+    const maj = () => { [c.min, c.max] = bornes(); c.value = lire(); if (document.activeElement !== n) n.value = texte(lire()); };
+    const poser = (x) => { const [a, b] = bornes(); ecrire(clamp(x, a, b)); };
+    const valider = () => { const x = parseFloat(n.value.replace(',', '.').replace('−', '-')); if (Number.isFinite(x)) poser(x); n.value = texte(lire()); c.value = lire(); };
+    c.addEventListener('input', () => { poser(+c.value); n.value = texte(lire()); });
+    n.addEventListener('focus', () => n.select());
+    n.addEventListener('change', valider);
+    n.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); valider(); n.select(); }
+      const k = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+      if (k) { e.preventDefault(); valider(); poser(lire() + k * pas * (e.shiftKey ? 10 : 1)); n.value = texte(lire()); c.value = lire(); }
+    });
+    return maj;
+  }
   const option = (v, t = v) => Object.assign(document.createElement('option'), { value: v, textContent: t });
   const message = (id, texte, erreur = false) => { const m = $(id); m.hidden = !texte; m.textContent = texte || ''; m.classList.toggle('erreur', erreur); };
 
@@ -426,7 +445,11 @@ export async function demarrer(api) {
     }
     etat.design = id;
     // place des textes propre au design, sauf pour ceux que le client a déplacés
-    textes.forEach((t, i) => { if (!t.touche) Object.assign(t, placesTextes[i], { masque: false }, d.mise?.[t.id]); });
+    // (choix : retiré ou remis par le client, il l'emporte sur le réglage du design)
+    textes.forEach((t, i) => {
+      if (!t.touche) Object.assign(t, placesTextes[i], d.mise?.[t.id]);
+      t.masque = t.choix ?? !!d.mise?.[t.id]?.masque;
+    });
     const [a, b, c] = d.couleurs;
     const texte = contraste(a, ['#ffffff', '#111111']);
     etat.couleurs = [a, b, c, d.texte ?? texte, d.contour ?? contraste(texte, [a, b, c])];   // contour : la couleur du maillot qui tranche le plus avec le texte
@@ -527,10 +550,12 @@ export async function demarrer(api) {
     if (!i) return;
     $('nom-fichier').textContent = i.fichier.name;
     for (const b of $('cible').children) { const on = b.dataset.c === etat.cibleImport; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }
-    $('i-ech').value = etat.echelleImport; $('i-x').value = etat.importX; $('i-y').value = etat.importY;
+    reglesImport.forEach((f) => f());
   }
   for (const b of $('cible').children) b.addEventListener('click', () => { etat.cibleImport = b.dataset.c; majImport(); changer(true); if (b.dataset.c === 'dos') allerVue('dos'); else if (b.dataset.c === 'devant') allerVue('face'); });
-  for (const [id, cle] of [['i-ech', 'echelleImport'], ['i-x', 'importX'], ['i-y', 'importY']]) $(id).addEventListener('input', (e) => { etat[cle] = +e.target.value; changer(true); });
+  const reglesImport = [['Taille', '%', 1, 'echelleImport', 30, 300, 100], ['Gauche, droite', 'cm', 0.5, 'importX', -40, 40, 1], ['Haut, bas', 'cm', 0.5, 'importY', -50, 50, 1]]
+    .map(([libelle, unite, pas, cle, a, b, k]) => regle($('regles-import'), { libelle, unite, pas, bornes: () => [a, b], lire: () => etat[cle] * k, ecrire: (x) => { etat[cle] = x / k; changer(true); } }));
+  $('i-origine').addEventListener('click', () => { etat.echelleImport = 1; etat.importX = etat.importY = 0; majImport(); changer(true); });
   $('retirer').addEventListener('click', () => { etat.importe = null; message('message', ''); majImport(); majCouleurs(); changer(true); });
 
   // --- demande sur mesure
@@ -558,7 +583,7 @@ export async function demarrer(api) {
   for (const cle of ['club', 'nom', 'numero']) {
     const i = $(`t-${cle}`);
     i.value = etat.textes[cle];
-    i.addEventListener('input', () => { if (cle === 'numero') i.value = i.value.replace(/\D/g, ''); etat.textes[cle] = i.value; for (const t of textes) if (t.cle === cle && !(designCourant().mise?.[t.id]?.masque)) t.masque = false; majElements(); changer(); });
+    i.addEventListener('input', () => { if (cle === 'numero') i.value = i.value.replace(/\D/g, ''); etat.textes[cle] = i.value; const l = textes.filter((t) => t.cle === cle); if (l.every((t) => t.masque)) for (const t of l) t.masque = t.choix = false; majElements(); changer(); });
     i.addEventListener('focus', () => allerVue('dos'));
   }
   $('police').append(...T.polices.map((p) => option(p.nom)));
@@ -573,6 +598,7 @@ export async function demarrer(api) {
       const i = await lireImage(f, T.tailleMaxFichierMo), e = EMPLACEMENTS[$('emplacement').value];
       const h = (e.l * i.h) / i.l, hMax = e.l * 1.25;   // logo très haut : on limite la hauteur
       const el = { id: `logo${++compteur}`, nom: f.name, piece: e.piece, x: e.x, y: e.y, l: h > hMax ? (e.l * hMax) / h : e.l, rot: 0, img: i.img, origine: i.img, fichier: f, px: i.vectoriel ? Infinity : i.l, blanc: false };
+      el.depart = { piece: el.piece, x: el.x, y: el.y, l: el.l, rot: 0 };
       logos.push(el); etat.selection = el.id;
       const suite = Object.keys(EMPLACEMENTS).find((k) => !logos.some((o) => o.piece === EMPLACEMENTS[k].piece && Math.hypot(o.x - EMPLACEMENTS[k].x, o.y - EMPLACEMENTS[k].y) < 5));
       if (suite) $('emplacement').value = suite;
@@ -589,13 +615,18 @@ export async function demarrer(api) {
       b.addEventListener('click', () => { const on = etat.selection !== el.id; selectionner(on ? el.id : null); if (on) allerVue({ devant: 'face', dos: 'dos' }[el.piece] ?? el.piece); });
       return b;
     }));
-    $('remettre').hidden = !logoMaison || logos.some((l) => l.maison);
+    const absents = etat.parcours === 'perso' ? [] : [...textes.filter((t) => t.masque || !String(etat.textes[t.cle]).trim()), ...logosRetires];
+    $('retires').hidden = !absents.length;
+    $('retires').lastElementChild.replaceChildren(...absents.map((el) => {
+      const b = document.createElement('button');
+      b.className = 'tx-puce tx-absent'; b.innerHTML = ico('plus'); b.append(el.nom); b.setAttribute('aria-label', `Remettre : ${el.nom}`);
+      b.addEventListener('click', () => remettre(el));
+      return b;
+    }));
     const s = selection();
     $('edition').hidden = !s;
     if (!s) return;
-    const t = $('e-taille');
-    [t.min, t.max] = s.img ? [2, s.piece.startsWith('manche') ? 20 : 44] : [1.5, 30];
-    t.value = s.img ? s.l : s.h; $('e-rot').value = s.rot;
+    reglesElement.forEach((f) => f());
     $('ligne-blanc').hidden = !s.img || !!s.maison; $('e-blanc').checked = !!s.blanc;
     majDpi(s);
   }
@@ -604,20 +635,37 @@ export async function demarrer(api) {
     p.hidden = dpi >= 150;
     if (dpi < 150) p.textContent = `Logo peu défini à cette taille (${Math.round(dpi)} dpi). Réduisez-le ou fournissez un fichier plus grand.`;
   }
-  $('e-taille').addEventListener('input', (e) => { const s = selection(); if (!s) return; if (s.img) s.l = +e.target.value; else s.h = +e.target.value; s.touche = true; majDpi(s); changer(); });
-  $('e-rot').addEventListener('input', (e) => { const s = selection(); if (s) { s.rot = +e.target.value; s.touche = true; changer(); } });
+  const surManche = (el) => el.piece.startsWith('manche');
+  const modifier = (f) => (x) => { const el = selection(); if (!el) return; f(el, x); el.touche = true; majDpi(el); changer(); };
+  const lu = (f) => () => { const el = selection(); return el ? f(el) : 0; };
+  const reglesElement = [
+    { libelle: 'Taille', unite: 'cm', pas: 0.1, bornes: lu((e) => (e.img ? [2, surManche(e) ? 20 : 44] : [1.5, 30])), lire: lu((e) => (e.img ? e.l : e.h)), ecrire: modifier((e, x) => { if (e.img) e.l = x; else e.h = x; }) },
+    { libelle: 'Rotation', unite: '°', pas: 1, bornes: () => [-180, 180], lire: lu((e) => e.rot), ecrire: modifier((e, x) => { e.rot = x; }) },
+    { libelle: 'Gauche, droite', unite: 'cm', pas: 0.1, bornes: lu((e) => (surManche(e) ? [-18, 18] : [-25, 25])), lire: lu((e) => e.x), ecrire: modifier((e, x) => { e.x = x; }) },
+    { libelle: 'Haut, bas', unite: 'cm', pas: 0.1, bornes: lu((e) => (surManche(e) ? [0, 20] : [0, 75])), lire: lu((e) => e.y), ecrire: modifier((e, x) => { e.y = x; }) },
+  ].map((o) => regle($('regles-element'), { ...o, bornes: () => o.bornes() || [0, 1] }));
   $('e-blanc').addEventListener('change', (e) => { const s = selection(); if (!s?.img) return; s.blanc = e.target.checked; s.img = s.blanc ? sansFondBlanc(s.origine) : s.origine; changer(); });
-  $('e-centrer').addEventListener('click', () => { const s = selection(); if (s) { s.x = 0; s.touche = true; changer(); } });
+  $('e-centrer').addEventListener('click', () => { const s = selection(); if (s) { s.x = 0; s.touche = true; majElements(); changer(); } });
+  $('e-origine').addEventListener('click', () => {   // place, taille et rotation d'origine
+    const s = selection(); if (!s) return;
+    if (s.img) Object.assign(s, s.depart);
+    else { const i = textes.indexOf(s); const { masque, ...mise } = designs.get(etat.design).mise?.[s.id] ?? {}; Object.assign(s, placesTextes[i], mise); s.touche = false; }
+    majElements(); changer(); voirPiece(s);
+  });
   $('e-retirer').addEventListener('click', () => {
     const s = selection(); if (!s) return;
-    if (s.img) logos.splice(logos.indexOf(s), 1);
-    else { s.masque = true; s.touche = true; }   // réapparaît dès que l'on retape le texte
+    if (s.img) { logos.splice(logos.indexOf(s), 1); logosRetires.push(s); } else s.masque = s.choix = true;
     etat.selection = null; majElements(); changer();
   });
 
-  if (logoMaison) {
-    $('remettre').lastElementChild.textContent = `Remettre le ${logoMaison.nom.replace(/^Logo/, 'logo')}`;
-    $('remettre').addEventListener('click', () => { logos.unshift({ ...logoMaison }); etat.selection = 'maison'; majElements(); changer(); allerVue('face'); });
+  const voirPiece = (el) => allerVue({ devant: 'face', dos: 'dos' }[el.piece] ?? el.piece);
+  function remettre(el) {   // retrouve la place, la taille et la rotation qu'il avait
+    if (el.img) { logosRetires.splice(logosRetires.indexOf(el), 1); logos.push(el); }
+    else {
+      el.masque = el.choix = false;
+      if (!String(etat.textes[el.cle]).trim()) { etat.textes[el.cle] = T.textes[el.cle]; $(`t-${el.cle}`).value = T.textes[el.cle]; }
+    }
+    etat.selection = el.id; majElements(); changer(); voirPiece(el);
   }
 
   // ------------------------------------------------------------------ glisser sur le maillot
@@ -659,6 +707,7 @@ export async function demarrer(api) {
       if (p.piece !== el.piece) { el.piece = p.piece; prise.dx = prise.dy = 0; }
       el.x = p.x + prise.dx; el.y = p.y + prise.dy;
       if (Math.abs(el.x) < 0.6) el.x = 0;   // aimant sur l'axe
+      reglesElement.forEach((f) => f());
       changer();
     } else if (e.pointerType === 'mouse' && !e.buttons && e.target === canvas) survol = e;
   }, true);

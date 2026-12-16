@@ -134,3 +134,15 @@ body.integre .tx-panneau { top: var(--marge); }
 .tx-panneau { top: calc(var(--marge) + 70px); }
 #tx-remettre { margin-top: 8px; }
 @media (max-width: 760px) { .marque .logo { height: 44px !important; } .tx-panneau { top: auto; } }
+
+.tx-regle { display: grid; grid-template-columns: 96px 1fr 82px; align-items: center; gap: 10px; min-height: 42px; font-size: 13px; font-weight: 500; }
+.tx-regle > input { accent-color: var(--marine); width: 100%; min-width: 0; margin: 0; }
+.tx-valeur { display: flex; align-items: center; height: 34px; border: 1.5px solid rgba(16, 22, 63, .3); border-radius: 8px; background: #fff; padding-right: 8px; }
+.tx-valeur:focus-within { outline: 2px solid var(--marine); border-color: var(--marine); }
+.tx-valeur input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; text-align: right; padding: 0 4px 0 6px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; outline: none; }
+.tx-valeur span { font-size: 12.5px; color: var(--encre-2); min-width: 18px; }
+.tx-ajout { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+#tx-retires { margin-top: 12px; }
+.tx-absent { display: inline-flex; align-items: center; gap: 5px; border-style: dashed; border-color: rgba(16, 22, 63, .45); background: none; }
+.tx-absent svg { width: 15px; height: 15px; flex: none; stroke-width: 2.2; }
+@media (max-width: 760px) { .tx-valeur input { font-size: 16px; } .tx-regle { grid-template-columns: 92px 1fr 88px; } }
