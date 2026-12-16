@@ -1,0 +1,148 @@
+{
+ "$schema": "../../docs/config.schema.json",
+ "schema": "visionneuse-3d/1",
+ "modele": "../maillots/maillot.glb",
+ "theme": "../maillots/theme.css",
+ "module": "../maillots/configurateur.js",
+ "version": "1",
+ "marque": {
+  "nomEntreprise": "New Team",
+  "nom": "New Team",
+  "sousTitre": "Votre maillot sur mesure",
+  "titrePage": "New Team : créez votre maillot en 3D",
+  "aideGeste": true
+ },
+ "reglagesAutorises": true,
+ "vues": {
+  "trois": {
+   "libelle": "Trois quarts",
+   "position": [
+    0.92,
+    0.52,
+    1.32
+   ],
+   "cible": [
+    0,
+    0.37,
+    0
+   ]
+  },
+  "face": {
+   "libelle": "Face",
+   "position": [
+    0,
+    0.42,
+    1.62
+   ],
+   "cible": [
+    0,
+    0.37,
+    0
+   ]
+  },
+  "dos": {
+   "libelle": "Dos",
+   "position": [
+    0,
+    0.42,
+    -1.62
+   ],
+   "cible": [
+    0,
+    0.37,
+    0
+   ]
+  },
+  "mancheG": {
+   "libelle": "Manche gauche",
+   "position": [
+    1.15,
+    0.6,
+    0.35
+   ],
+   "cible": [
+    0.14,
+    0.5,
+    0
+   ]
+  },
+  "mancheD": {
+   "libelle": "Manche droite",
+   "position": [
+    -1.15,
+    0.6,
+    0.35
+   ],
+   "cible": [
+    -0.14,
+    0.5,
+    0
+   ]
+  }
+ },
+ "barreVues": [
+  "trois",
+  "face",
+  "dos",
+  "mancheG",
+  "mancheD"
+ ],
+ "vueInitiale": "trois",
+ "points": [],
+ "rendu": {
+  "toneMapping": "Neutral",
+  "exposition": 0.82,
+  "saturation": 1,
+  "contraste": 1,
+  "luminosite": 1,
+  "nettete": 0,
+  "grain": 0,
+  "hdri": {
+   "nom": "studio",
+   "intensite": 0.7,
+   "rotation": 0,
+   "fond": "ciel",
+   "flou": 1
+  },
+  "lumieres": [
+   {
+    "id": "soleil",
+    "nom": "Principale",
+    "type": "soleil",
+    "couleur": "#fffaf2",
+    "intensite": 1.3,
+    "position": [
+     -2.2,
+     3.2,
+     3
+    ],
+    "ombre": true
+   },
+   {
+    "id": "dos",
+    "nom": "Dos",
+    "type": "soleil",
+    "couleur": "#f8faff",
+    "intensite": 1.35,
+    "position": [
+     2.2,
+     2.6,
+     -3
+    ],
+    "ombre": true
+   }
+  ]
+ },
+ "export": {
+  "modele": "maillot.glb",
+  "theme": "theme.css",
+  "module": "configurateur.js",
+  "reglagesAutorises": false
+ },
+ "publication": {
+  "depot": "antemic3d/newteam-configurateur",
+  "branche": "main",
+  "client": "projets/maillots/maillots.json",
+  "edition": "projets/maillots-edition-f1ea18/maillots.json"
+ }
+}

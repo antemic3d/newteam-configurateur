@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exemple d'intégration du configurateur</title>
+  <style>
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #10163f; }
+    main { max-width: 1280px; margin: 0 auto; padding: 24px 16px; }
+    iframe { display: block; width: 100%; height: max(640px, 82vh); border: 0; border-radius: 12px; }
+    button { font: inherit; padding: 8px 14px; margin: 12px 8px 0 0; border: 1px solid #10163f; border-radius: 8px; background: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Votre maillot en 3D</h1>
+    <!-- ① Bloc à copier dans la page du site -->
+    <iframe id="maillot" src="visionneuse/?projet=../projets/maillots/maillots.json&embed=1"
+            title="Configurateur de maillot" allow="fullscreen" loading="lazy"></iframe>
+    <!-- ② Facultatif : pilotage depuis la page -->
+    <button data-design="damier">Design Damier</button><button data-design="echarpe">Design Écharpe</button>
+    <p id="etat"></p>
+    <script>
+      const cadre = document.getElementById('maillot');
+      for (const b of document.querySelectorAll('[data-design]')) {
+        b.addEventListener('click', () => cadre.contentWindow.postMessage({ type: 'design', id: b.dataset.design }, new URL(cadre.src).origin));
+      }
+      addEventListener('message', (e) => {
+        if (e.source !== cadre.contentWindow || e.data?.source !== 'visionneuse') return;
+        if (e.data.type === 'textile') document.getElementById('etat').textContent = `Design affiché : ${e.data.design}`;
+        if (e.data.type === 'demande') document.getElementById('etat').textContent = `Demande ${e.data.reference} (${e.data.statut})`;
+      });
+    </script>
+  </main>
+</body>
+</html>

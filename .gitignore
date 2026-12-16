@@ -1,0 +1,6 @@
+serveur/demande-config.php
+demandes/
+node_modules/
+*.blend1
+.DS_Store
+Thumbs.db

@@ -1,0 +1,46 @@
+{
+ "modele": "Maillot Bilbao, manches courtes, col R",
+ "objetExterieur": "Maillot_exterieur",
+ "patron": "patron.json",
+ "coutures": "coutures.webp",
+ "gabarits": { "png": "gabarit/gabarit_maillot_4500x2700.png", "svg": "gabarit/gabarit_maillot_echelle1.svg" },
+ "resolution": 4096,
+ "resolutionMobile": 2048,
+ "resolutionExport": 4500,
+ "tailleMaxFichierMo": 15,
+ "designOuverture": "mariniere",
+ "designs": ["mariniere", "classique", "rayures", "chevron", "echarpe", "eclats", "degrade", "damier", "miparti", "courbes", "epaules", "alveoles"],
+ "designsImages": [],
+ "palette": [
+  { "nom": "Blanc", "hex": "#ffffff" }, { "nom": "Gris", "hex": "#a9adb3" }, { "nom": "Noir", "hex": "#111111" },
+  { "nom": "Marine", "hex": "#10163f" }, { "nom": "Encre", "hex": "#1b1b45" }, { "nom": "Royal", "hex": "#0b5fd0" },
+  { "nom": "Ciel", "hex": "#8fc7ea" }, { "nom": "Turquoise", "hex": "#12a5b0" }, { "nom": "Sapin", "hex": "#07483f" },
+  { "nom": "Vert", "hex": "#0c8a4a" }, { "nom": "Anis", "hex": "#a6cf2c" }, { "nom": "Jaune", "hex": "#f7c600" },
+  { "nom": "Orange", "hex": "#f0532d" }, { "nom": "Rouge", "hex": "#c8102e" }, { "nom": "Bordeaux", "hex": "#6b1030" },
+  { "nom": "Rose", "hex": "#e83f8e" }, { "nom": "Rose pâle", "hex": "#f6b9d3" }, { "nom": "Violet", "hex": "#5b2a86" }
+ ],
+ "polices": [
+  { "nom": "Anton", "fichier": "fonts/anton-latin-400-normal.woff2" },
+  { "nom": "Bebas Neue", "fichier": "fonts/bebas-neue-latin-400-normal.woff2" },
+  { "nom": "Teko", "fichier": "fonts/teko-latin-600-normal.woff2" },
+  { "nom": "Graduate", "fichier": "fonts/graduate-latin-400-normal.woff2" },
+  { "nom": "Russo One", "fichier": "fonts/russo-one-latin-400-normal.woff2" },
+  { "nom": "Saira", "fichier": "fonts/saira-condensed-latin-800-normal.woff2" }
+ ],
+ "textes": { "club": "Votre club", "nom": "Prénom", "numero": "10" },
+ "tailles": [
+  { "groupe": "Adulte", "tailles": ["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL"] },
+  { "groupe": "Enfant", "tailles": ["4 ans", "6 ans", "8 ans", "10 ans", "12 ans", "14 ans"] }
+ ],
+ "options": [
+  { "id": "col", "libelle": "Col", "choix": ["Col R", "Col V", "Col polo"] },
+  { "id": "manches", "libelle": "Manches", "choix": ["Courtes", "Longues"] }
+ ],
+ "noteOptions": "L’aperçu 3D montre le col R et les manches courtes.",
+ "demande": {
+  "mode": "demo",
+  "url": "",
+  "email": "",
+  "confidentialite": "Vos coordonnées et vos fichiers servent uniquement à traiter votre demande."
+ }
+}
