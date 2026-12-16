@@ -5,7 +5,7 @@
 // Réglages : textile.json (chemins relatifs à ce dossier). Aspect : theme.css. Designs : designs.js.
 //
 // API iframe (postMessage) — reçoit { type:'design', id } · { type:'couleurs', valeurs:[c1,c2,c3] } ·
-//   { type:'textes', valeurs:{ club, nom, numero } } · { type:'parcours', id:'liste'|'import'|'perso' } ;
+//   { type:'points', valeur:true|false } · { type:'textes', valeurs:{ club, nom, numero } } · { type:'parcours', id:'liste'|'import'|'perso' } ;
 //   émet { source:'visionneuse', type:'textile', … } à chaque changement et { …, type:'demande', reference, statut }.
 
 const ici = new URL(import.meta.url);
@@ -688,8 +688,12 @@ export async function demarrer(api) {
     });
   }
   let prise = null, survol = null, appui = null;
+  // L'éditeur attend un clic sur le modèle (placer un point, choisir un pivot), ou la souris est sur une de ses flèches :
+  // les logos et les textes ne réagissent plus, tout le clic revient à l'éditeur.
+  const clicEditeur = () => !!document.querySelector('#rg-pt-placer.actif, #rg-pt-pivot.actif, .rg-vm-pivot.actif');
+  const flechesEditeur = () => stage.scene.children.some((o) => o.isTransformControlsRoot && o.visible && (o.controls.dragging || o.controls.axis));
   scene.addEventListener('pointerdown', (e) => {
-    if (e.target !== canvas || e.button !== 0 || !e.isPrimary) return;
+    if (e.target !== canvas || e.button !== 0 || !e.isPrimary || clicEditeur() || flechesEditeur()) { appui = null; return; }
     const p = viser(e), el = elementA(p);
     appui = { x: e.clientX, y: e.clientY };
     if (!el) return;
@@ -718,6 +722,64 @@ export async function demarrer(api) {
   };
   scene.addEventListener('pointerup', lacher, true); scene.addEventListener('pointercancel', lacher, true);
 
+  // ------------------------------------------------------------------ points d'intérêt (créés dans l'éditeur)
+  const { pastilles, activerPoint, config } = api;
+  const btnPoints = document.createElement('button');
+  btnPoints.id = 'tx-btn-points'; btnPoints.className = 'outil';
+  btnPoints.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 1 0-13 0c0 5 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>';
+  document.querySelector('#reinit').before(btnPoints);
+  let pointsVisibles = T.pointsVisibles !== false;
+  function montrerPoints(oui) {
+    pointsVisibles = !!oui;
+    if (!pointsVisibles && api.etat.point) activerPoint(null);
+    document.body.classList.toggle('tx-sans-points', !pointsVisibles);
+    btnPoints.setAttribute('aria-pressed', String(pointsVisibles));
+    btnPoints.dataset.info = pointsVisibles ? 'Masquer les points d’intérêt' : 'Afficher les points d’intérêt';
+    btnPoints.setAttribute('aria-label', btnPoints.dataset.info);
+  }
+  btnPoints.addEventListener('click', () => montrerPoints(!pointsVisibles));
+  let nombrePoints = config.points?.length ?? 0;
+  const suivrePoints = () => {
+    const n = config.points?.length ?? 0;
+    btnPoints.hidden = !n;
+    if (n > nombrePoints && !pointsVisibles) montrerPoints(true);   // point ajouté dans l'éditeur : il doit se voir
+    nombrePoints = n; derniereVue = '';
+  };
+  new MutationObserver(suivrePoints).observe(document.querySelector('#liste-points'), { childList: true });
+  // un point placé de l'autre côté du maillot ne se voit pas au travers
+  let derniereVue = '', prochain = 0;
+  const rayonPt = new THREE.Raycaster(), posPt = new THREE.Vector3(), dirPt = new THREE.Vector3();
+  const lieu = (e) => (e.noeud ? e.noeud.getWorldPosition(posPt).add(e.decalage) : posPt.copy(e.point));
+  function derriere(e) {
+    dirPt.copy(lieu(e)).sub(camera.position);
+    const d = dirPt.length();
+    rayonPt.set(camera.position, dirPt.normalize()); rayonPt.far = d - 0.015;
+    return rayonPt.intersectObjects(mailles, false).length > 0;
+  }
+  function cacherPointsDerriere() {
+    if (!pastilles.size || !pointsVisibles || performance.now() < prochain) return;
+    const cle = `${camera.position.toArray().map((v) => v.toFixed(3))}|${[...pastilles.values()].map((e) => lieu(e).toArray().map((v) => v.toFixed(3))).join()}`;
+    if (cle === derniereVue) return;
+    derniereVue = cle; prochain = performance.now() + 90;
+    for (const e of pastilles.values()) e.el.classList.toggle('tx-derriere', derriere(e));
+  }
+  // point sans vue propre, caché par le maillot : la caméra passe du bon côté
+  addEventListener('visionneuse:point', (ev) => {
+    const e = ev.detail && pastilles.get(ev.detail);
+    if (!e || e.p.vue || !derriere(e)) return;
+    const p = lieu(e);
+    allerVue(Math.abs(p.x) > 0.19 ? (p.x > 0 ? 'mancheG' : 'mancheD') : p.z < 0 ? 'dos' : 'face');
+  });
+  // brouillons de l'éditeur enregistrés avant la charte : leurs points gardaient les couleurs d'origine du moteur
+  try {
+    for (const k of Object.keys(localStorage)) {
+      if (!k.startsWith('bienesis-canopee-rendu') || !k.includes('/maillots')) continue;
+      const b = JSON.parse(localStorage.getItem(k)), p = b?.rendu?.points;
+      if (p && p.fond === '#ffffff' && p.texte === '#000000' && !p.bordure) { Object.assign(p, config.rendu?.points); localStorage.setItem(k, JSON.stringify(b)); }
+    }
+  } catch { /* stockage indisponible */ }
+  suivrePoints(); montrerPoints(pointsVisibles);
+
   // ------------------------------------------------------------------ cadrage : maillot centré dans la zone libre
   let cadre = '';
   function cadrer() {
@@ -729,7 +791,11 @@ export async function demarrer(api) {
   }
   surImage(() => {
     cadrer(); rafraichir();
-    if (survol) { canvas.style.cursor = elementA(viser(survol)) ? 'grab' : ''; survol = null; }
+    if (survol) {
+      if (!clicEditeur()) canvas.style.cursor = !flechesEditeur() && elementA(viser(survol)) ? 'grab' : '';   // sinon le curseur est celui de l'éditeur
+      survol = null;
+    }
+    cacherPointsDerriere();
   });
 
   // ------------------------------------------------------------------ visuels du dossier
@@ -873,6 +939,7 @@ export async function demarrer(api) {
     if (!m || typeof m !== 'object') return;
     if (m.type === 'design') { choisirParcours('liste'); choisirDesign(m.id); }
     else if (m.type === 'parcours') choisirParcours(m.id);
+    else if (m.type === 'points') montrerPoints(!!m.valeur);
     else if (m.type === 'couleurs' && Array.isArray(m.valeurs)) {
       m.valeurs.slice(0, 5).forEach((h, i) => { if (/^#[0-9a-f]{6}$/i.test(h)) etat.couleurs[i] = h.toLowerCase(); });
       majCouleurs(); majVignettes(); changer(true);

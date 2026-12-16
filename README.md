@@ -63,7 +63,7 @@ sinon un navigateur peut garder l'ancienne version.
 ```
 
 Messages acceptés par `postMessage` : `{type:'design', id}`, `{type:'couleurs', valeurs:[…]}`, `{type:'textes', valeurs:{club,nom,numero}}`,
-`{type:'parcours', id:'liste'|'import'|'perso'}`. Messages émis : `textile` (à chaque changement) et `demande` (référence et statut).
+`{type:'parcours', id:'liste'|'import'|'perso'}`. `{type:'points', valeur:true|false}` affiche ou masque les points d'intérêt. Messages émis : `textile` (à chaque changement) et `demande` (référence et statut).
 
 ## Limites connues
 
@@ -82,3 +82,8 @@ docs/                        designs, demandes, référence du moteur
 ```
 
 Polices sous licence SIL OFL (`projets/maillots/fonts/licences/`) ; three.js sous licence MIT.
+
+## Points d'intérêt
+Créés dans l'éditeur (`#reglages`, rubrique « Points d'intérêt ») puis publiés. Pendant « Placer d'un clic », logos et textes ne se déplacent plus.
+Côté client, le bouton repère (colonne de droite) les affiche ou les masque ; il n'apparaît que si le projet contient au moins un point.
+`pointsVisibles` dans `projets/maillots/textile.json` fixe l'état au chargement (`true` : affichés). Couleurs : `rendu.points` dans `maillots.json`.

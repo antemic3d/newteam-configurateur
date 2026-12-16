@@ -14,7 +14,7 @@
 }
 .produit strong { font: 400 25px/1 var(--titre); letter-spacing: .02em; text-transform: uppercase; color: var(--marine); }
 .produit span { font-size: 13px; margin-top: 4px; }
-.etat-dispositif, .parcours, #cotes, .trait-outils { display: none !important; }
+.etat-dispositif, #cotes, .trait-outils { display: none !important; }
 .aide-geste { left: calc(50% + (var(--panneau) + var(--marge)) / 2); bottom: var(--marge); }
 
 .tx [hidden] { display: none !important; }
@@ -146,3 +146,42 @@ body.integre .tx-panneau { top: var(--marge); }
 .tx-absent { display: inline-flex; align-items: center; gap: 5px; border-style: dashed; border-color: rgba(16, 22, 63, .45); background: none; }
 .tx-absent svg { width: 15px; height: 15px; flex: none; stroke-width: 2.2; }
 @media (max-width: 760px) { .tx-valeur input { font-size: 16px; } .tx-regle { grid-template-columns: 92px 1fr 88px; } }
+
+/* ---- points d'intérêt, à la charte ---- */
+.pastille { width: 32px; height: 32px; margin: -16px 0 0 -16px; font: 400 16px/1 var(--titre) !important; padding-top: 1px;
+  box-shadow: 0 0 0 2.5px var(--pt-bordure, #fff), 0 0 0 4.5px var(--marine), 0 8px 18px -4px rgba(16, 22, 63, .6); }
+.pastille.active { background: var(--marine); box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px var(--rouge), 0 8px 18px -4px rgba(16, 22, 63, .6); }
+.pastille.active::before { border-color: var(--rouge); inset: -5px; }
+.pastille .etiquette { font-family: var(--police) !important; font-weight: 700; border-radius: 6px; background: var(--marine); color: #fff; border: 0; padding: 7px 11px; }
+.pastille.tx-derriere:not(.active) { opacity: 0; pointer-events: none; }
+.tx-sans-points .pastille, .tx-sans-points .parcours, .tx-sans-points .fiche { display: none !important; }
+#tx-btn-points[hidden] { display: none; }
+.parcours { left: calc(50% + (var(--panneau) + var(--marge)) / 2); max-width: calc(100% - var(--panneau) - 4 * var(--marge)); border-radius: 12px; padding: 5px; }
+.liste-points { gap: 4px; }
+.liste-points button { border-radius: 8px; padding: 6px 13px 6px 6px; font-size: 14px; font-weight: 700; color: var(--marine); }
+.liste-points .num { width: 28px; height: 28px; border-radius: 6px; background: var(--rouge); color: #fff; box-shadow: none; font: 400 15px/1 var(--titre); }
+.liste-points button[aria-pressed="true"] { background: var(--marine); color: #fff; }
+.liste-points button[aria-pressed="true"] .num { background: var(--rouge); color: #fff; }
+body:not(.tx-sans-points) .scene:has(.parcours:not([hidden])) .aide-geste { bottom: calc(var(--marge) + 58px); }
+.fiche, .scene:has(.reglages:not(.ferme)) .fiche { left: calc(var(--panneau) + 2 * var(--marge)); bottom: calc(var(--marge) + 64px); width: min(340px, calc(100% - var(--panneau) - 3 * var(--marge))); border-radius: 14px; border-top: 5px solid var(--rouge); z-index: 6; }
+.fiche h2 { font: 400 24px/1.12 var(--titre); letter-spacing: .02em; text-transform: uppercase; color: var(--marine); }
+.fiche-num { font: 400 15px/1 var(--titre); color: var(--rouge); letter-spacing: .04em; }
+.fiche #fiche-texte:empty { display: none; }
+@media (max-width: 760px) {
+  .parcours { left: 10px; right: 10px; max-width: none; transform: none; bottom: calc(50dvh + 8px); }
+  .fiche, .scene:has(.reglages:not(.ferme)) .fiche { left: 0; right: 0; width: auto; bottom: 0; min-height: 34dvh; max-height: 50dvh; border-radius: 16px 16px 0 0; padding: 14px 18px calc(18px + env(safe-area-inset-bottom)); z-index: 8; }
+  .scene:has(.fiche:not([hidden])) .outils { display: grid; }
+}
+.fiche { background: #fff; }
+.scene:has(.fiche:not([hidden])) .aide-geste { display: none; }
+/* ---- éditeur ---- */
+body .reglages { font-family: var(--police); }
+body .reglages h2, body .reglages legend { font: 400 16px/1.2 var(--titre); letter-spacing: .03em; text-transform: uppercase; color: var(--marine); }
+body .reglages button { border-radius: 8px; font-weight: 700; }
+body .reglages button.principal { background: var(--rouge); border-color: var(--rouge); }
+body .reglages button.principal:hover { background: #a90c25; }
+body .reglages button.actif { background: var(--marine); border-color: var(--marine); color: #fff; outline: 3px solid rgba(200, 16, 46, .4); }
+@media (min-width: 761px) {
+  /* éditeur ouvert : barre et fiche restent dans la zone libre, entre les deux panneaux */
+  .scene:has(.reglages:not(.ferme)) .parcours { left: calc(var(--panneau) + 2 * var(--marge)); right: calc(var(--marge) + 384px); max-width: none; width: fit-content; transform: none; }
+}
