@@ -22,6 +22,7 @@ export function recapitulatif(d) {
   for (const o of d.options ?? []) ajout(o.libelle, o.valeur);
   ajout('Nom du club au dos', d.textes?.club); ajout('Exemple de prénom', d.textes?.nom); ajout('Exemple de numéro', d.textes?.numero);
   ajout('Police', d.textes?.police);
+  if (d.logoMaison) ajout(d.logoMaison.nom, d.logoMaison.present ? 'conservé' : 'retiré par le client');
   l.push('', `QUANTITÉS (total ${d.total})`);
   for (const q of d.quantites) l.push(`  ${q.groupe} ${q.taille} : ${q.nombre}`);
   if (!d.quantites.length) l.push('  non précisées');

@@ -120,6 +120,16 @@ export async function demarrer(api) {
   ];
   const placesTextes = structuredClone(textes);   // positions d'origine, reprises à chaque changement de design
   const logos = [];
+  // logo de la maison (vectoriel) : posé d'office, le client peut le déplacer, le retirer ou le remettre
+  let logoMaison = null;
+  if (T.logoMaison) {
+    try {
+      const i = await image(avecVersion(T.logoMaison.image)), c = canevas(1400, Math.round((1400 * i.naturalHeight) / i.naturalWidth));
+      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+      logoMaison = { id: 'maison', maison: true, rot: 0, px: Infinity, img: c, ...T.logoMaison };
+      logos.push({ ...logoMaison });
+    } catch { console.warn('[textile] logo de la maison absent', T.logoMaison.image); }
+  }
   const elements = () => [...textes.filter((t) => !t.masque && String(etat.textes[t.cle]).trim()), ...logos];
 
   // ------------------------------------------------------------------ plan 2D
@@ -311,6 +321,7 @@ export async function demarrer(api) {
           <label class="tx-bouton tx-secondaire"><input type="file" id="tx-logo" accept=".png,.jpg,.jpeg,.webp,.svg">${ico('plus')}Ajouter</label></div>
         <p class="tx-message" id="tx-message3" role="status" hidden></p>
         <div class="tx-elements" id="tx-elements"></div>
+        <button class="tx-lien" id="tx-remettre" hidden>${ico('plus')}<span></span></button>
         <div class="tx-edition" id="tx-edition" hidden>
           <label class="tx-curseur">Taille<input type="range" id="tx-e-taille" step="0.1"></label>
           <label class="tx-curseur">Rotation<input type="range" id="tx-e-rot" min="-180" max="180" step="1"></label>
@@ -578,13 +589,14 @@ export async function demarrer(api) {
       b.addEventListener('click', () => { const on = etat.selection !== el.id; selectionner(on ? el.id : null); if (on) allerVue({ devant: 'face', dos: 'dos' }[el.piece] ?? el.piece); });
       return b;
     }));
+    $('remettre').hidden = !logoMaison || logos.some((l) => l.maison);
     const s = selection();
     $('edition').hidden = !s;
     if (!s) return;
     const t = $('e-taille');
     [t.min, t.max] = s.img ? [2, s.piece.startsWith('manche') ? 20 : 44] : [1.5, 30];
     t.value = s.img ? s.l : s.h; $('e-rot').value = s.rot;
-    $('ligne-blanc').hidden = !s.img; $('e-blanc').checked = !!s.blanc;
+    $('ligne-blanc').hidden = !s.img || !!s.maison; $('e-blanc').checked = !!s.blanc;
     majDpi(s);
   }
   function majDpi(s) {
@@ -602,6 +614,11 @@ export async function demarrer(api) {
     else { s.masque = true; s.touche = true; }   // réapparaît dès que l'on retape le texte
     etat.selection = null; majElements(); changer();
   });
+
+  if (logoMaison) {
+    $('remettre').lastElementChild.textContent = `Remettre le ${logoMaison.nom.replace(/^Logo/, 'logo')}`;
+    $('remettre').addEventListener('click', () => { logos.unshift({ ...logoMaison }); etat.selection = 'maison'; majElements(); changer(); allerVue('face'); });
+  }
 
   // ------------------------------------------------------------------ glisser sur le maillot
   const rayon = new THREE.Raycaster(), souris = new THREE.Vector2();
@@ -730,7 +747,7 @@ export async function demarrer(api) {
   $('d-fermer').addEventListener('click', fermer); $('fin-fermer').addEventListener('click', fermer);
   function fichiersClient() {
     if (etat.parcours === 'perso') return [...etat.inspirations];
-    const l = logos.map((o) => o.fichier);
+    const l = logos.filter((o) => o.fichier).map((o) => o.fichier);
     if (etat.parcours === 'import' && etat.importe) l.unshift(etat.importe.fichier);
     return [...new Set(l)];
   }
@@ -745,6 +762,7 @@ export async function demarrer(api) {
       couleurs: u.map((i) => ({ role: ROLES[i], nom: nomCouleur(etat.couleurs[i]), hex: etat.couleurs[i] })),
       textes: p === 'perso' ? undefined : { ...etat.textes, police: etat.police },
       elements: p === 'perso' ? undefined : elements().map((e) => ({ nom: e.nom, piece: e.piece, x_cm: +e.x.toFixed(1), y_cm: +e.y.toFixed(1), [e.img ? 'largeur_cm' : 'hauteur_cm']: +(e.img ? e.l : e.h).toFixed(1), rotation: e.rot })),
+      logoMaison: p === 'perso' || !logoMaison ? undefined : { nom: logoMaison.nom, present: logos.some((l) => l.maison) },
       options: (T.options ?? []).map((o) => ({ libelle: o.libelle, valeur: val(`opt_${o.id}`) })),
       quantites: quantites(), total: total(), brief: p === 'perso' ? etat.brief.trim() : undefined,
       contact: { nom: val('nom'), club: val('club'), email: val('email'), telephone: val('telephone'), message: val('message') },

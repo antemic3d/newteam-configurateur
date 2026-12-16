@@ -20,6 +20,9 @@
 Les dix designs « Catalogue New Team » viennent des visuels du catalogue 2026 (page 52), repris à environ 10 px par cm : suffisant pour
 une démonstration, insuffisant pour l'impression. Les remplacer par les fichiers d'origine de New Team.
 
+Le logo New Team a été retiré de ces visuels. `logoMaison` dans `textile.json` le pose d'office sur tous les designs depuis
+`logo-new-team.svg` ; le client peut le déplacer, le retirer ou le remettre. Supprimer `logoMaison` pour ne plus le proposer.
+
 « Planches manga » est une création originale, sans personnage existant.
 
 ## Design recolorable (code)

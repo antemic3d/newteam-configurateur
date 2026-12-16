@@ -412,5 +412,13 @@
   "confidentialite": "Vos coordonnées et vos fichiers servent uniquement à traiter votre demande."
  },
  "titreImages": "Catalogue New Team",
- "titreListe": "À vos couleurs"
+ "titreListe": "À vos couleurs",
+ "logoMaison": {
+  "nom": "Logo New Team",
+  "image": "logo-new-team.svg",
+  "piece": "devant",
+  "x": -9.3,
+  "y": 19.6,
+  "l": 6.6
+ }
 }

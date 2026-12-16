@@ -24,6 +24,7 @@
     "marque": {
       "type": "object",
       "properties": {
+        "tailleLogo": { "type": "number", "description": "Hauteur du logo du bandeau, en px" },
         "nomEntreprise": {
           "type": "string"
         },

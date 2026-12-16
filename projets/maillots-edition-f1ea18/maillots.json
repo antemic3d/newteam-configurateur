@@ -4,8 +4,10 @@
  "modele": "../maillots/maillot.glb",
  "theme": "../maillots/theme.css",
  "module": "../maillots/configurateur.js",
- "version": "2",
+ "version": "3",
  "marque": {
+  "logo": "../maillots/logo-new-team.svg",
+  "tailleLogo": 54,
   "nomEntreprise": "New Team",
   "nom": "New Team",
   "sousTitre": "Votre maillot sur mesure",
@@ -137,7 +139,8 @@
   "modele": "maillot.glb",
   "theme": "theme.css",
   "module": "configurateur.js",
-  "reglagesAutorises": false
+  "reglagesAutorises": false,
+  "logo": "logo-new-team.svg"
  },
  "publication": {
   "depot": "antemic3d/newteam-configurateur",
