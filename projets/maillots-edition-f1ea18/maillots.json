@@ -90,42 +90,7 @@
     "mancheD"
   ],
   "vueInitiale": "trois",
-  "points": [
-    {
-      "id": "point-mxq116gz",
-      "titre": "Logo personnalisé",
-      "court": "Logo personnalisé",
-      "texte": "Insérer le logo de votre club ou votre logo personnalisé",
-      "etat": "tous",
-      "effets": [],
-      "ancre": {
-        "point": [
-          -0.096,
-          0.57,
-          0.117
-        ]
-      },
-      "vue": null,
-      "numero": 1
-    },
-    {
-      "id": "point-mxq12poq",
-      "titre": "Numéro maillot",
-      "court": "Numéro maillot",
-      "texte": "",
-      "etat": "tous",
-      "effets": [],
-      "ancre": {
-        "point": [
-          0.003,
-          0.522,
-          0.138
-        ]
-      },
-      "vue": null,
-      "numero": 2
-    }
-  ],
+  "points": [],
   "rendu": {
     "toneMapping": "ACESFilmic",
     "exposition": 1,
