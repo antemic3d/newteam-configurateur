@@ -1,151 +1,304 @@
 {
- "$schema": "../../docs/config.schema.json",
- "schema": "visionneuse-3d/1",
- "modele": "../maillots/maillot.glb",
- "theme": "../maillots/theme.css",
- "module": "../maillots/configurateur.js",
- "version": "7",
- "marque": {
-  "logo": "../maillots/logo-new-team.svg",
-  "tailleLogo": 54,
-  "nomEntreprise": "New Team",
-  "nom": "New Team",
-  "sousTitre": "Votre maillot sur mesure",
-  "titrePage": "New Team : créez votre maillot en 3D",
-  "aideGeste": true
- },
- "reglagesAutorises": true,
- "vues": {
-  "trois": {
-   "libelle": "Trois quarts",
-   "position": [
-    0.92,
-    0.52,
-    1.32
-   ],
-   "cible": [
-    0,
-    0.37,
-    0
-   ]
+  "$schema": "../../docs/config.schema.json",
+  "schema": "visionneuse-3d/1",
+  "modele": "../maillots/maillot.glb",
+  "theme": "../maillots/theme.css",
+  "module": "../maillots/configurateur.js",
+  "version": "7",
+  "marque": {
+    "logo": "../maillots/logo-new-team.svg",
+    "tailleLogo": 54,
+    "nomEntreprise": "New Team",
+    "nom": "New Team",
+    "sousTitre": "Votre maillot sur mesure",
+    "titrePage": "New Team : créez votre maillot en 3D",
+    "aideGeste": true
   },
-  "face": {
-   "libelle": "Face",
-   "position": [
-    0,
-    0.42,
-    1.62
-   ],
-   "cible": [
-    0,
-    0.37,
-    0
-   ]
+  "reglagesAutorises": true,
+  "vues": {
+    "trois": {
+      "libelle": "Trois quarts",
+      "position": [
+        0.92,
+        0.52,
+        1.32
+      ],
+      "cible": [
+        0,
+        0.37,
+        0
+      ]
+    },
+    "face": {
+      "libelle": "Face",
+      "position": [
+        0,
+        0.42,
+        1.62
+      ],
+      "cible": [
+        0,
+        0.37,
+        0
+      ]
+    },
+    "dos": {
+      "libelle": "Dos",
+      "position": [
+        0,
+        0.42,
+        -1.62
+      ],
+      "cible": [
+        0,
+        0.37,
+        0
+      ]
+    },
+    "mancheG": {
+      "libelle": "Manche gauche",
+      "position": [
+        1.15,
+        0.6,
+        0.35
+      ],
+      "cible": [
+        0.14,
+        0.5,
+        0
+      ]
+    },
+    "mancheD": {
+      "libelle": "Manche droite",
+      "position": [
+        -1.15,
+        0.6,
+        0.35
+      ],
+      "cible": [
+        -0.14,
+        0.5,
+        0
+      ]
+    }
   },
-  "dos": {
-   "libelle": "Dos",
-   "position": [
-    0,
-    0.42,
-    -1.62
-   ],
-   "cible": [
-    0,
-    0.37,
-    0
-   ]
+  "barreVues": [
+    "trois",
+    "face",
+    "dos",
+    "mancheG",
+    "mancheD"
+  ],
+  "vueInitiale": "trois",
+  "points": [
+    {
+      "id": "point-mxq116gz",
+      "titre": "Logo personnalisé",
+      "court": "Logo personnalisé",
+      "texte": "",
+      "etat": "tous",
+      "effets": [],
+      "ancre": {
+        "point": [
+          -0.096,
+          0.57,
+          0.117
+        ]
+      },
+      "vue": null,
+      "numero": 1
+    },
+    {
+      "id": "point-mxq12poq",
+      "titre": "Numéro maillot",
+      "court": "Numéro maillot",
+      "texte": "",
+      "etat": "tous",
+      "effets": [],
+      "ancre": {
+        "point": [
+          0.003,
+          0.522,
+          0.138
+        ]
+      },
+      "vue": null,
+      "numero": 2
+    }
+  ],
+  "rendu": {
+    "toneMapping": "ACESFilmic",
+    "exposition": 1,
+    "saturation": 1,
+    "contraste": 1.27,
+    "luminosite": 1,
+    "nettete": 0.24,
+    "grain": 0,
+    "vigne": {
+      "opacite": 1
+    },
+    "points": {
+      "fond": "#c8102e",
+      "texte": "#ffffff",
+      "bordure": "#ffffff",
+      "police": "Geist",
+      "taille": 13.5,
+      "pastille": {
+        "taille": 32,
+        "coins": 50,
+        "fond": "#c8102e",
+        "texte": "#ffffff",
+        "police": "Anton",
+        "corps": 16,
+        "bordure": "#ffffff",
+        "trait": 2.5,
+        "contour": "#10163f",
+        "traitContour": 2,
+        "actifFond": "#10163f",
+        "actifTexte": "#ffffff",
+        "actifContour": "#c8102e"
+      },
+      "etiquette": {
+        "affichage": "survol",
+        "fond": "#10163f",
+        "texte": "#ffffff",
+        "police": "Montserrat",
+        "corps": 13.5,
+        "bordure": "#10163f",
+        "trait": 0,
+        "coins": 6,
+        "marge": 11
+      },
+      "barre": {
+        "affichage": "oui",
+        "fond": "#ffffff",
+        "coins": 12,
+        "police": "Montserrat",
+        "corps": 14,
+        "boutonFond": "#ffffff",
+        "boutonTexte": "#10163f",
+        "boutonCoins": 8,
+        "numFond": "#c8102e",
+        "numTexte": "#ffffff",
+        "numPolice": "Anton",
+        "numTaille": 28,
+        "numCoins": 6,
+        "actifFond": "#10163f",
+        "actifTexte": "#ffffff",
+        "actifNumFond": "#c8102e",
+        "actifNumTexte": "#ffffff"
+      },
+      "fiche": {
+        "fond": "#ffffff",
+        "largeur": 340,
+        "coins": 14,
+        "filet": "#c8102e",
+        "filetTrait": 5,
+        "titreTexte": "#10163f",
+        "titrePolice": "Anton",
+        "titreCorps": 24,
+        "titreCasse": "uppercase",
+        "sousTexte": "#5a5f7d",
+        "sousPolice": "Montserrat",
+        "sousCorps": 14,
+        "texte": "#10163f",
+        "police": "Montserrat",
+        "corps": 15,
+        "interligne": 1.5,
+        "numTexte": "#c8102e",
+        "boutons": "#10163f"
+      }
+    },
+    "mesures": {
+      "epaisseur": 0.006,
+      "ecartementX": 0,
+      "ecartementY": 0,
+      "ecartementZ": 0,
+      "opaciteVigne": 0.12,
+      "couleur": "#1d1d1b",
+      "etiquetteFond": "#c8102e",
+      "etiquetteTexte": "#ffffff",
+      "etiquetteBordure": "#030303",
+      "etiquettePolice": "Geist",
+      "longueurX": 0,
+      "longueurY": 0,
+      "longueurZ": 0,
+      "largeurX": 0,
+      "largeurY": 0,
+      "largeurZ": 0,
+      "hauteurX": 0,
+      "hauteurY": 0,
+      "hauteurZ": 0,
+      "longueurEtiquetteX": 0,
+      "longueurEtiquetteY": 0,
+      "longueurEtiquetteZ": 0,
+      "largeurEtiquetteX": 0,
+      "largeurEtiquetteY": 0,
+      "largeurEtiquetteZ": 0,
+      "hauteurEtiquetteX": 0,
+      "hauteurEtiquetteY": 0,
+      "hauteurEtiquetteZ": 0,
+      "etiquetteTaille": 12.5
+    },
+    "mesuresDeploye": {},
+    "sol": {
+      "echelle": null,
+      "relief": 1
+    },
+    "tissu": {
+      "echelle": 14,
+      "relief": 1.2
+    },
+    "niveaux": {},
+    "hdri": {
+      "nom": "sky",
+      "intensite": 0.7,
+      "rotation": 233,
+      "fond": "hdri",
+      "flou": 1
+    },
+    "couleurFond": "#f4f2ec",
+    "lumieres": [
+      {
+        "id": "soleil",
+        "nom": "Principale",
+        "type": "soleil",
+        "couleur": "#fffaf2",
+        "intensite": 3.05,
+        "position": [
+          -0.654,
+          3.2,
+          3
+        ],
+        "ombre": true
+      },
+      {
+        "id": "dos",
+        "nom": "Dos",
+        "type": "soleil",
+        "couleur": "#f8faff",
+        "intensite": 1.05,
+        "position": [
+          2.2,
+          2.6,
+          -3
+        ],
+        "ombre": true
+      }
+    ]
   },
-  "mancheG": {
-   "libelle": "Manche gauche",
-   "position": [
-    1.15,
-    0.6,
-    0.35
-   ],
-   "cible": [
-    0.14,
-    0.5,
-    0
-   ]
+  "export": {
+    "modele": "maillot.glb",
+    "theme": "theme.css",
+    "module": "configurateur.js",
+    "reglagesAutorises": false,
+    "logo": "logo-new-team.svg"
   },
-  "mancheD": {
-   "libelle": "Manche droite",
-   "position": [
-    -1.15,
-    0.6,
-    0.35
-   ],
-   "cible": [
-    -0.14,
-    0.5,
-    0
-   ]
-  }
- },
- "barreVues": [
-  "trois",
-  "face",
-  "dos",
-  "mancheG",
-  "mancheD"
- ],
- "vueInitiale": "trois",
- "points": [],
- "rendu": {
-  "toneMapping": "Neutral",
-  "exposition": 0.82,
-  "saturation": 1,
-  "contraste": 1,
-  "luminosite": 1,
-  "nettete": 0,
-  "grain": 0,
-  "hdri": {
-   "nom": "studio",
-   "intensite": 0.7,
-   "rotation": 0,
-   "fond": "ciel",
-   "flou": 1
+  "publication": {
+    "depot": "antemic3d/newteam-configurateur",
+    "branche": "main",
+    "client": "projets/maillots/maillots.json",
+    "edition": "projets/maillots-edition-f1ea18/maillots.json"
   },
-  "lumieres": [
-   {
-    "id": "soleil",
-    "nom": "Principale",
-    "type": "soleil",
-    "couleur": "#fffaf2",
-    "intensite": 1.3,
-    "position": [
-     -2.2,
-     3.2,
-     3
-    ],
-    "ombre": true
-   },
-   {
-    "id": "dos",
-    "nom": "Dos",
-    "type": "soleil",
-    "couleur": "#f8faff",
-    "intensite": 1.35,
-    "position": [
-     2.2,
-     2.6,
-     -3
-    ],
-    "ombre": true
-   }
-  ]
- },
- "export": {
-  "modele": "maillot.glb",
-  "theme": "theme.css",
-  "module": "configurateur.js",
-  "reglagesAutorises": false,
-  "logo": "logo-new-team.svg"
- },
- "publication": {
-  "depot": "antemic3d/newteam-configurateur",
-  "branche": "main",
-  "client": "projets/maillots/maillots.json",
-  "edition": "projets/maillots-edition-f1ea18/maillots.json"
- }
+  "varianteActive": null
 }
