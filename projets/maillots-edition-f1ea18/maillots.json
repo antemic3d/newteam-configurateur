@@ -4,7 +4,7 @@
  "modele": "../maillots/maillot.glb",
  "theme": "../maillots/theme.css",
  "module": "../maillots/configurateur.js",
- "version": "6",
+ "version": "7",
  "marque": {
   "logo": "../maillots/logo-new-team.svg",
   "tailleLogo": 54,
@@ -133,14 +133,7 @@
     ],
     "ombre": true
    }
-  ],
-  "points": {
-   "fond": "#c8102e",
-   "texte": "#ffffff",
-   "bordure": "#ffffff",
-   "police": "Geist",
-   "taille": 13.5
-  }
+  ]
  },
  "export": {
   "modele": "maillot.glb",

@@ -357,6 +357,7 @@ export function ouvrirReglages({ rendu, camera, controls, canvas, stage, config 
       <div class="statut" id="rg-statut"></div>
       <textarea id="rg-json" readonly></textarea>
     </fieldset>`;
+  window.dispatchEvent(new CustomEvent('visionneuse:editeur', { detail: { el, curseur } }));   // le module du projet peut adapter le panneau
   canvas.parentElement.append(el);
   const $ = (s) => el.querySelector(s);
   const etat = () => rendu.etat;
@@ -973,7 +974,7 @@ export function ouvrirReglages({ rendu, camera, controls, canvas, stage, config 
     for (const i of el.querySelectorAll('[data-pt-xyz]')) if (document.activeElement !== i) i.value = (+v[+i.dataset.ptXyz]).toFixed(3);
     $('#rg-pt-ancre').textContent = p.ancre.noeud
       ? `Suit la pièce « ${p.ancre.noeud} » : X, Y, Z = décalage en m. « Placer d'un clic » le détache de la pièce.`
-      : 'Position X, Y, Z en mètres (X le long du rang, Y en hauteur, Z en travers).';
+      : 'Position X, Y, Z en mètres (X en largeur, Y en hauteur, Z en profondeur).';
   }
   function remplirPoints() {
     const sel = $('#rg-pt');

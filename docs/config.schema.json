@@ -24,7 +24,10 @@
     "marque": {
       "type": "object",
       "properties": {
-        "tailleLogo": { "type": "number", "description": "Hauteur du logo du bandeau, en px" },
+        "tailleLogo": {
+          "type": "number",
+          "description": "Hauteur du logo du bandeau, en px"
+        },
         "nomEntreprise": {
           "type": "string"
         },
@@ -635,6 +638,22 @@
               "type": "number",
               "minimum": 6,
               "description": "Taille du texte des étiquettes (px)"
+            },
+            "pastille": {
+              "type": "object",
+              "description": "Apparence (configurateur maillots, voir projets/maillots/editeur.js)"
+            },
+            "etiquette": {
+              "type": "object",
+              "description": "Apparence (configurateur maillots, voir projets/maillots/editeur.js)"
+            },
+            "barre": {
+              "type": "object",
+              "description": "Apparence (configurateur maillots, voir projets/maillots/editeur.js)"
+            },
+            "fiche": {
+              "type": "object",
+              "description": "Apparence (configurateur maillots, voir projets/maillots/editeur.js)"
             }
           }
         },

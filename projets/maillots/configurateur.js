@@ -12,6 +12,7 @@ const ici = new URL(import.meta.url);
 const rel = (p) => new URL(p, ici).href;
 const avecVersion = (p) => rel(p + ici.search);
 const { DESIGNS } = await import(avecVersion('./designs.js'));
+const { suivreStyles, preparerEditeur, publiable } = await import(avecVersion('./editeur.js'));
 const { reference, recapitulatif, construireZip, telecharger, envoyer } = await import(avecVersion('./dossier.js'));
 
 const IMPRIMABLES = ['devant', 'dos', 'mancheG', 'mancheD'];
@@ -806,24 +807,21 @@ export async function demarrer(api) {
     const p = lieu(e);
     allerVue(Math.abs(p.x) > 0.19 ? (p.x > 0 ? 'mancheG' : 'mancheD') : p.z < 0 ? 'dos' : 'face');
   });
-  // brouillons de l'éditeur enregistrés avant la charte : leurs points gardaient les couleurs d'origine du moteur
-  try {
-    for (const k of Object.keys(localStorage)) {
-      if (!k.startsWith('bienesis-canopee-rendu') || !k.includes('/maillots')) continue;
-      const b = JSON.parse(localStorage.getItem(k)), p = b?.rendu?.points;
-      if (p && p.fond === '#ffffff' && p.texte === '#000000' && !p.bordure) { Object.assign(p, config.rendu?.points); localStorage.setItem(k, JSON.stringify(b)); }
-    }
-  } catch { /* stockage indisponible */ }
+  // apparence des points (client et éditeur), puis panneau de l'éditeur adapté au configurateur
+  suivreStyles(api.rendu);
+  const depart = publiable(config, api.rendu);
+  addEventListener('visionneuse:editeur', (e) => preparerEditeur({ ...e.detail, api, depart }));
   suivrePoints(); montrerPoints(pointsVisibles);
 
   // ------------------------------------------------------------------ cadrage : maillot centré dans la zone libre
   let cadre = '';
   function cadrer() {
     const w = canvas.clientWidth, h = canvas.clientHeight, p = racine.querySelector('.tx-panneau').getBoundingClientRect();
-    const cle = `${w}|${h}|${Math.round(p.width)}|${Math.round(p.height)}|${mobile.matches}`;
+    const ed = document.querySelector('.reglages:not(.ferme)'), droite = ed ? w - ed.offsetLeft : 0;   // éditeur ouvert : zone libre entre les deux panneaux
+    const cle = `${w}|${h}|${droite}|${Math.round(p.width)}|${Math.round(p.height)}|${mobile.matches}`;
     if (cle === cadre) return;
     cadre = cle;
-    if (mobile.matches) camera.setViewOffset(w, h, 0, (h - p.top) / 2, w, h); else camera.setViewOffset(w, h, -p.right / 2, 0, w, h);
+    if (mobile.matches) camera.setViewOffset(w, h, 0, (h - p.top) / 2, w, h); else camera.setViewOffset(w, h, (droite - p.right) / 2, 0, w, h);
   }
   surImage(() => {
     cadrer(); rafraichir();

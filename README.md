@@ -86,4 +86,11 @@ Polices sous licence SIL OFL (`projets/maillots/fonts/licences/`) ; three.js sou
 ## Points d'intérêt
 Créés dans l'éditeur (`#reglages`, rubrique « Points d'intérêt ») puis publiés. Pendant « Placer d'un clic », logos et textes ne se déplacent plus.
 Côté client, le bouton repère (colonne de droite) les affiche ou les masque ; il n'apparaît que si le projet contient au moins un point.
-`pointsVisibles` dans `projets/maillots/textile.json` fixe l'état au chargement (`true` : affichés). Couleurs : `rendu.points` dans `maillots.json`.
+`pointsVisibles` dans `projets/maillots/textile.json` fixe l'état au chargement (`true` : affichés). Apparence (pastilles, étiquettes, barre du bas, fiche) : éditeur, rubrique « Apparence des points » ; valeurs de départ dans `projets/maillots/editeur.js`, réglages publiés dans `rendu.points`.
+
+## Éditeur : brouillon et publication
+Toute modification reste dans le navigateur (brouillon) jusqu'au bouton « Publier », qui écrit les deux `maillots.json` sur GitHub. Il faut un jeton GitHub limité à ce dépôt, avec le droit « Contents : read and write ».
+L'éditeur règle les points, le bandeau, l'apparence et l'éclairage. Design, textes et logos du panneau de gauche sont le choix de chaque visiteur : leurs valeurs de départ sont dans `textile.json`.
+
+## Textes proposés par un design
+`designsImages[].textes.club` préremplit le champ « Nom du club ou message » tant que le client n'a rien saisi. `motifTexte` compose un motif répété avec ce texte (design « Movember »).
